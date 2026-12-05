@@ -1,0 +1,158 @@
+import type { Calibration, Pt } from './geometry';
+
+export type Cladding = 'lap' | 'panel' | 'bnb' | 'shake' | 'stucco' | 'stone' | 'none';
+export const CLADDINGS: { id: Cladding; name: string; color: string }[] = [
+  { id: 'lap', name: 'Lap siding', color: '#2563eb' },
+  { id: 'panel', name: 'Panel (vertical)', color: '#7c3aed' },
+  { id: 'bnb', name: 'Board & batten', color: '#9333ea' },
+  { id: 'shake', name: 'Shake / shingle', color: '#d97706' },
+  { id: 'stucco', name: 'Stucco', color: '#0d9488' },
+  { id: 'stone', name: 'Stone veneer', color: '#64748b' },
+  { id: 'none', name: 'No new cladding', color: '#9ca3af' },
+];
+
+export type OpeningKind = 'window' | 'door' | 'patio' | 'garage';
+export const OPENINGS: { id: OpeningKind; name: string }[] = [
+  { id: 'window', name: 'Window' },
+  { id: 'door', name: 'Entry door' },
+  { id: 'patio', name: 'Patio door' },
+  { id: 'garage', name: 'Garage door' },
+];
+
+export type LineKind = 'eave' | 'rake' | 'outsideCorner' | 'insideCorner' | 'band';
+export const LINES: { id: LineKind; name: string; color: string }[] = [
+  { id: 'eave', name: 'Eave', color: '#dc2626' },
+  { id: 'rake', name: 'Rake', color: '#ea580c' },
+  { id: 'outsideCorner', name: 'Outside corner', color: '#16a34a' },
+  { id: 'insideCorner', name: 'Inside corner', color: '#0891b2' },
+  { id: 'band', name: 'Band / frieze trim', color: '#db2777' },
+];
+
+interface BaseItem {
+  id: string;
+  label?: string;
+  /** Image-pixel points when traced on a photo. */
+  pts?: Pt[];
+  /** True once someone typed numbers by hand; photo re-measurement then leaves it alone. */
+  manual?: boolean;
+}
+export interface WallItem extends BaseItem {
+  type: 'wall';
+  shape: 'wall' | 'gable';
+  widthFt: number;
+  heightFt: number;
+  areaSqFt: number;
+  cladding: Cladding;
+}
+export interface OpeningItem extends BaseItem {
+  type: 'opening';
+  kind: OpeningKind;
+  widthIn: number;
+  heightIn: number;
+  qty: number;
+}
+export interface LineItem extends BaseItem {
+  type: 'line';
+  kind: LineKind;
+  lengthFt: number;
+  /** Eaves only: does this run get gutter? */
+  gutter?: boolean;
+  /** Rise per 12 measured off the photo (rakes). */
+  pitch?: number;
+}
+export type Item = WallItem | OpeningItem | LineItem;
+
+export interface Elevation {
+  id: string;
+  name: string;
+  include: boolean;
+  photoId?: string;
+  calibration?: Calibration;
+  items: Item[];
+}
+
+export interface RoofSection {
+  id: string;
+  name: string;
+  style: 'gable' | 'hip' | 'shed';
+  /** Wall-to-wall length along the eave/ridge. */
+  lengthFt: number;
+  /** Wall-to-wall span the rafters cross. */
+  widthFt: number;
+  /** Rise per 12. */
+  pitch: number;
+  overhangIn: number;
+  valleyFt: number;
+}
+
+export interface Deck {
+  id: string;
+  name: string;
+  /** Along the house. */
+  widthFt: number;
+  /** Out from the house. */
+  depthFt: number;
+  heightFt: number;
+  attached: boolean;
+  joistSpacingIn: number;
+  boardLengthFt: number;
+  railingFt: number;
+  stairSteps: number;
+  stairWidthFt: number;
+}
+
+export interface ExtraPhoto {
+  id: string;
+  label: string;
+  photoId: string;
+}
+
+export interface CustomLine {
+  id: string;
+  name: string;
+  qty: number;
+  unit: string;
+}
+
+export interface Settings {
+  lapId: string;
+  panelId: string;
+  shakeId: string;
+  openingTrimId: string;
+  cornerTrimId: string;
+  fasciaId: string;
+  soffitId: string;
+  wrapId: string;
+  waste: { siding: number; trim: number; soffit: number; wrap: number; roofing: number; gutter: number; decking: number; masonry: number };
+  deductOpenings: boolean;
+  trimOpenings: boolean;
+  eaveSoffitIn: number;
+  rakeSoffitIn: number;
+  /** Where fascia / soffit / gutter lengths come from. */
+  edgeSource: 'elevations' | 'roof';
+  gutterSize: '5' | '6';
+  downspouts: number;
+  downspoutFt: number;
+  gutterMiters: number;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  address: string;
+  customer: string;
+  createdAt: number;
+  elevations: Elevation[];
+  extraPhotos: ExtraPhoto[];
+  roof: RoofSection[];
+  decks: Deck[];
+  settings: Settings;
+  custom: CustomLine[];
+  /** Per-job unit price overrides keyed by takeoff line key. */
+  prices: Record<string, number>;
+  supplier: string;
+  supplierEmail: string;
+  orderNotes: string;
+}
+
+export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
