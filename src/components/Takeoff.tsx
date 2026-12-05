@@ -99,7 +99,7 @@ export function Takeoff({ p, update }: { p: Project; update: (p: Project) => voi
 
 function orderText(p: Project, lines: (TakeLine & { price: number })[]) {
   const m = summarize(p);
-  const out: (string | null)[] = [`MATERIAL ORDER — GS Exteriors`, `Job: ${p.name}`, p.customer ? `Customer: ${p.customer}` : null, p.address ? `Deliver to: ${p.address}` : null, p.orderNotes ? `Notes: ${p.orderNotes}` : null];
+  const out: (string | null)[] = [`MATERIAL ORDER — GS Exterior Experts`, `Job: ${p.name}`, p.customer ? `Customer: ${p.customer}` : null, p.address ? `Deliver to: ${p.address}` : null, p.orderNotes ? `Notes: ${p.orderNotes}` : null];
   let g = '';
   for (const l of lines) {
     if (l.group !== g) out.push('', (g = l.group).toUpperCase());

@@ -18,6 +18,11 @@ Jobs and photos are stored on the device; nothing is uploaded.
    factors, and see every order quantity with how it was calculated. Prices you enter are
    remembered for the next job.
 4. **Order** – email/share/copy the order, download CSV, or print to PDF, with a window & door schedule.
+5. **Report** – a branded, print-ready measurement report (landscape PDF): cover, summary tables,
+   roof, a scaled drawing of every elevation, facades and waste tables, window/door schedule,
+   color design renderings, deck plans with materials, the material takeoff and photos.
+   Logo, company details and brand color are set once under "Company branding".
+   `docs/sample-report.pdf` is an example generated from a test drawing.
 
 ## Accuracy notes
 
@@ -39,6 +44,7 @@ Jobs and photos are stored on the device; nothing is uploaded.
 - `src/lib/measure.ts` – photo tracing → dimensions, whole-house roll-up, roof geometry
 - `src/lib/catalog.ts` – product catalog and coverage constants (edit here to add products)
 - `src/lib/takeoff.ts` – measurements → order quantities
+- `src/lib/report.ts` – report tables, facade/opening labels, scaled elevation drawings
 - `src/components/` – Capture, Measure, photo editor, Takeoff, Order screens
 
 Catalog sizes are nominal manufacturer dimensions; verify against current price sheets before ordering.

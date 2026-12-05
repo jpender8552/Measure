@@ -1,6 +1,6 @@
 // On-device storage: jobs in localStorage, photos in IndexedDB. Nothing leaves the phone.
 import { useEffect, useState } from 'react';
-import type { Project, Settings } from './types';
+import type { Brand, Design, Project, Settings } from './types';
 import { uid } from './types';
 
 const KEY = 'gsm.projects.v1';
@@ -27,12 +27,39 @@ export const defaultSettings = (): Settings => ({
   gutterMiters: 0,
 });
 
+export const defaultDesign = (): Design => ({
+  body: { name: 'Body color', hex: '#7d8a8c' },
+  accent: { name: 'Accent color', hex: '#4a5a5e' },
+  trim: { name: 'Trim color', hex: '#f4f1ea' },
+  notes: '',
+});
+
+export const defaultBrand = (): Brand => ({
+  company: 'GS Exterior Experts', tagline: 'Siding · Windows · Roofing · Decks', phone: '', email: '', website: '', license: '', preparedBy: '',
+  color: '#1f2937', logo: './gs-logo.png',
+});
+const BRAND = 'gsm.brand.v1';
+export function loadBrand(): Brand {
+  try {
+    return { ...defaultBrand(), ...JSON.parse(localStorage.getItem(BRAND) ?? '{}') };
+  } catch {
+    return defaultBrand();
+  }
+}
+export function saveBrand(b: Brand) {
+  try {
+    localStorage.setItem(BRAND, JSON.stringify(b));
+  } catch (e) {
+    console.error('Could not save branding', e);
+  }
+}
+
 export function newProject(name: string): Project {
   return {
     id: uid(), name, address: '', customer: '', createdAt: Date.now(),
     elevations: ['Front', 'Right', 'Back', 'Left'].map((n) => ({ id: uid(), name: n, include: true, items: [] })),
     extraPhotos: [], roof: [], decks: [], settings: defaultSettings(), custom: [], prices: {},
-    supplier: '', supplierEmail: '', orderNotes: '',
+    supplier: '', supplierEmail: '', orderNotes: '', design: defaultDesign(),
   };
 }
 
@@ -40,7 +67,7 @@ export function loadProjects(): Project[] {
   try {
     const list = JSON.parse(localStorage.getItem(KEY) ?? '[]') as Project[];
     // Fill in any settings added since the job was saved.
-    return list.map((p) => ({ ...p, settings: { ...defaultSettings(), ...p.settings, waste: { ...defaultSettings().waste, ...p.settings?.waste } } }));
+    return list.map((p) => ({ ...p, design: { ...defaultDesign(), ...p.design }, settings: { ...defaultSettings(), ...p.settings, waste: { ...defaultSettings().waste, ...p.settings?.waste } } }));
   } catch {
     return [];
   }
@@ -147,4 +174,25 @@ export function usePhotoUrl(id: string | undefined): string | undefined {
     };
   }, [id]);
   return url;
+}
+
+/** Object URLs for a set of photos (report pages). */
+export function usePhotoUrls(ids: string[]): Record<string, string> {
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const key = ids.join(',');
+  useEffect(() => {
+    let live = true;
+    const made: string[] = [];
+    Promise.all(ids.map(async (id) => [id, await getPhoto(id)] as const)).then((list) => {
+      if (!live) return;
+      const out: Record<string, string> = {};
+      for (const [id, b] of list) if (b) made.push((out[id] = URL.createObjectURL(b)));
+      setUrls(out);
+    });
+    return () => {
+      live = false;
+      made.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return urls;
 }

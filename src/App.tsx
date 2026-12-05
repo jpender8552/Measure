@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { Capture } from './components/Capture';
 import { Measure } from './components/Measure';
 import { PhotoEditor } from './components/PhotoEditor';
+import { Report } from './components/Report';
 import { Order, Takeoff } from './components/Takeoff';
 import { ConfirmBtn, n0 } from './components/ui';
 import { summarize } from './lib/measure';
-import { delPhoto, loadProjects, newProject, saveProjects, usePhotoUrl } from './lib/store';
+import { delPhoto, loadBrand, loadProjects, newProject, saveProjects, usePhotoUrl } from './lib/store';
 import type { Elevation, Project } from './lib/types';
 
-const TABS = ['Capture', 'Measure', 'Takeoff', 'Order'] as const;
+const TABS = ['Capture', 'Measure', 'Takeoff', 'Order', 'Report'] as const;
 type Tab = (typeof TABS)[number];
 
 function Editor({ p, id, update, close }: { p: Project; id: string; update: (p: Project) => void; close: () => void }) {
@@ -24,6 +25,8 @@ export function App() {
   const [tab, setTab] = useState<Tab>('Capture');
   const [editing, setEditing] = useState<string>();
   const [newName, setNewName] = useState('');
+  const [brand, setBrand] = useState(loadBrand);
+  const theme = { '--g': brand.color, '--g2': brand.color } as React.CSSProperties;
   useEffect(() => saveProjects(projects), [projects]);
 
   const p = projects.find((x) => x.id === openId);
@@ -31,8 +34,8 @@ export function App() {
 
   if (!p) {
     return (
-      <div className="app">
-        <header><h1>GS Measure</h1><span className="sub-h">GS Exteriors</span></header>
+      <div className="app" style={theme}>
+        <header><h1>GS Measure</h1><span className="sub-h">{brand.company}</span></header>
         <main>
           <form className="row" onSubmit={(e) => {
             e.preventDefault();
@@ -65,7 +68,7 @@ export function App() {
   }
 
   return (
-    <div className="app">
+    <div className="app" style={theme}>
       <header className="no-print">
         <button className="btn ghost light" onClick={() => setOpenId(undefined)}>‹ Jobs</button>
         <input className="title-in light" value={p.name} onChange={(e) => update({ ...p, name: e.target.value })} />
@@ -75,6 +78,7 @@ export function App() {
         {tab === 'Measure' && <Measure p={p} update={update} openEditor={setEditing} />}
         {tab === 'Takeoff' && <Takeoff p={p} update={update} />}
         {tab === 'Order' && <Order p={p} update={update} />}
+        {tab === 'Report' && <Report p={p} update={update} brand={brand} setBrand={setBrand} />}
       </main>
       <nav className="tabs no-print">{TABS.map((t, i) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}><i>{i + 1}</i>{t}</button>)}</nav>
       {editing && <Editor p={p} id={editing} update={update} close={() => setEditing(undefined)} />}

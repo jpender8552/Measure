@@ -101,3 +101,35 @@ describe('takeoff', () => {
     expect(buildTakeoff(p)).toHaveLength(0);
   });
 });
+
+import { buildReport, elevationDrawing, roofFacets } from '../src/lib/report';
+
+describe('report model', () => {
+  const p = newProject('Report');
+  p.elevations[0].items = [
+    { id: 'w', type: 'wall', shape: 'wall', cladding: 'lap', widthFt: 40, heightFt: 9, areaSqFt: 360 },
+    { id: 'b', type: 'wall', shape: 'wall', cladding: 'none', widthFt: 10, heightFt: 9, areaSqFt: 90 },
+    { id: 'o', type: 'opening', kind: 'window', qty: 2, widthIn: 36, heightIn: 60 },
+    { id: 'g', type: 'opening', kind: 'garage', qty: 1, widthIn: 192, heightIn: 84 },
+    { id: 'c', type: 'line', kind: 'outsideCorner', lengthFt: 9 },
+  ];
+  const r = buildReport(p);
+  it('labels facades and openings and splits siding from other', () => {
+    expect(r.labels).toMatchObject({ w: 'SI-1', b: 'OT-1', o: 'W-101', g: 'GD-1' });
+    expect(r.siding.facades).toBe(360 - 30 - 112);
+    expect(r.other.facades).toBe(90);
+    expect(r.siding).toMatchObject({ qty: 3, topsFt: 22, sillsFt: 6, sidesFt: 34 });
+    expect(r.lines.outsideCorner).toEqual({ qty: 1, ft: 9 });
+    expect(r.openings[0].unitedIn).toBe(96);
+  });
+  it('adds small openings back for the waste tables', () => {
+    expect(r.waste.rows.map((x) => x.base)).toEqual([218, 248, 248]); // 15 sf windows count, 112 sf garage never does
+  });
+  it('splits roofs into facets and flattens traced photos to scale', () => {
+    const f = roofFacets([{ id: 'r', name: 'Main', style: 'hip', lengthFt: 40, widthFt: 24, pitch: 6, overhangIn: 0, valleyFt: 0 }]);
+    expect(f.map((x) => Math.round(x.areaSqFt))).toEqual([376, 376, 161, 161]);
+    const d = elevationDrawing({ id: 'e', name: 'F', include: true, calibration: { type: 'line', pts: [{ x: 0, y: 0 }, { x: 100, y: 0 }], lengthIn: 120 },
+      items: [{ id: 'w', type: 'wall', shape: 'wall', cladding: 'lap', widthFt: 0, heightFt: 0, areaSqFt: 0, pts: [{ x: 0, y: 0 }, { x: 400, y: 0 }, { x: 400, y: 90 }, { x: 0, y: 90 }] }] })!;
+    expect(d.box).toEqual({ x: 0, y: 0, w: 480, h: 108 });
+  });
+});

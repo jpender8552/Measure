@@ -42,10 +42,10 @@ export function wallArea(w: Pick<WallItem, 'shape' | 'widthFt' | 'heightFt'>) {
   return r2(w.shape === 'gable' ? (w.widthFt * w.heightFt) / 2 : w.widthFt * w.heightFt);
 }
 
-const openingArea = (o: OpeningItem) => (o.widthIn * o.heightIn * o.qty) / 144;
+export const openingArea = (o: OpeningItem) => (o.widthIn * o.heightIn * o.qty) / 144;
 
 /** Which wall an opening is cut into: the traced wall containing it, else the largest wall. */
-function hostWall(o: OpeningItem, walls: WallItem[]): WallItem | undefined {
+export function hostWall(o: OpeningItem, walls: WallItem[]): WallItem | undefined {
   if (o.pts) {
     const c = centroid(o.pts);
     const hit = walls.find((w) => w.pts && pointInPoly(c, w.pts));

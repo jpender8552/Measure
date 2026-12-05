@@ -8,7 +8,7 @@ export const CLADDINGS: { id: Cladding; name: string; color: string }[] = [
   { id: 'shake', name: 'Shake / shingle', color: '#d97706' },
   { id: 'stucco', name: 'Stucco', color: '#0d9488' },
   { id: 'stone', name: 'Stone veneer', color: '#64748b' },
-  { id: 'none', name: 'No new cladding', color: '#9ca3af' },
+  { id: 'none', name: 'Other / existing (brick etc.)', color: '#9ca3af' },
 ];
 
 export type OpeningKind = 'window' | 'door' | 'patio' | 'garage';
@@ -151,8 +151,27 @@ export interface Project {
   /** Per-job unit price overrides keyed by takeoff line key. */
   prices: Record<string, number>;
   supplier: string;
+  design: Design;
   supplierEmail: string;
   orderNotes: string;
+}
+
+export interface Swatch { name: string; hex: string }
+/** Colors for the design rendering pages of the report. */
+export interface Design { body: Swatch; accent: Swatch; trim: Swatch; notes: string }
+
+/** Company branding, shared by every job on this device. */
+export interface Brand {
+  company: string;
+  tagline: string;
+  phone: string;
+  email: string;
+  website: string;
+  license: string;
+  preparedBy: string;
+  color: string;
+  /** Logo as a data: URL, or a path to a bundled image. */
+  logo: string;
 }
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
