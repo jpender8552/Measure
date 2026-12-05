@@ -203,3 +203,74 @@ export function DeckPlan({ d }: { d: Deck }) {
     </svg>
   );
 }
+
+// ── Top-down roof diagram: a clean line drawing made from the shapes on the aerial view ──
+import type { Aerial } from '../lib/types';
+import { ROOF_LINES } from '../lib/types';
+
+function roofBox(a: Aerial) {
+  const pts = a.items.flatMap((i) => i.pts ?? []);
+  if (!pts.length) return { x: 0, y: 0, w: 1280, h: 1280 };
+  const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+  const pad = Math.max(w, h) * 0.14 + 10;
+  return { x: x0 - pad, y: y0 - pad, w: w + 2 * pad, h: h + 2 * pad };
+}
+
+export function RoofDiagram({ a, pitch }: { a: Aerial; pitch: number }) {
+  const b = roofBox(a);
+  const k = Math.max(b.w / 620, b.h / 520); // image pixels per drawn pixel, so strokes and text stay a constant size
+  const slope = Math.hypot(1, pitch / 12), diag = Math.hypot(1, pitch / 12 / Math.SQRT2);
+  const roofs = a.items.filter((i) => i.type === 'wall' && i.pts);
+  const lines = a.items.filter((i): i is Extract<typeof i, { type: 'line' }> => i.type === 'line' && !!i.pts);
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  // A round scale-bar length that fits in about a quarter of the drawing.
+  const bar = [5, 10, 20, 25, 50, 100].filter((ft) => ft / a.ftPerPx < b.w * 0.3).pop() ?? 5;
+  return (
+    <svg className="rp-roofplan" viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`}>
+      <defs>
+        <pattern id="roof-hatch" width={7 * k} height={7 * k} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2={7 * k} stroke="#d8d3c8" strokeWidth={k} />
+        </pattern>
+      </defs>
+      {roofs.map((r) => <polygon key={r.id} points={r.pts!.map((q) => `${q.x},${q.y}`).join(' ')} fill="url(#roof-hatch)" stroke="#111" strokeWidth={1.2 * k} strokeLinejoin="round" />)}
+      {lines.map((l) => {
+        const [p0, p1] = l.pts!;
+        return <line key={l.id} x1={p0.x} y1={p0.y} x2={p1.x} y2={p1.y} stroke={ROOF_LINES.find((x) => x.id === l.kind)?.color ?? '#111'} strokeWidth={3 * k} strokeLinecap="round" />;
+      })}
+      {lines.map((l) => {
+        const [p0, p1] = l.pts!;
+        const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
+        // Outer edges are labelled outside the roof, inner lines on the line itself.
+        const outer = l.kind === 'eave' || l.kind === 'rake';
+        const len = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
+        let nx = -(p1.y - p0.y) / len, ny = (p1.x - p0.x) / len;
+        if (nx * (mx - cx) + ny * (my - cy) < 0) { nx = -nx; ny = -ny; }
+        const off = outer ? 15 * k : 0;
+        let ang = (Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180) / Math.PI;
+        if (ang > 90 || ang < -90) ang += 180;
+        const ft = l.lengthFt * (l.kind === 'rake' ? slope : l.kind === 'hip' || l.kind === 'valley' ? diag : 1);
+        const x = mx + nx * off, y = my + ny * off;
+        return <text key={l.id} x={x} y={y} transform={`rotate(${ang} ${x} ${y})`} fontSize={14 * k} strokeWidth={4 * k} textAnchor="middle" dominantBaseline="central" className="rp-roofplan-t">{Math.round(ft)}'</text>;
+      })}
+      <g transform={`translate(${b.x + b.w - 22 * k} ${b.y + 26 * k}) scale(${k})`}>
+        <path d="M0 -16 L6 6 L0 2 L-6 6 Z" fill="#111" />
+        <text y="20" fontSize="10" textAnchor="middle" fontWeight="800">N</text>
+      </g>
+      <g transform={`translate(${b.x + 12 * k} ${b.y + b.h - 14 * k})`}>
+        <line x1="0" y1="0" x2={bar / a.ftPerPx} y2="0" stroke="#111" strokeWidth={2 * k} />
+        <text x={bar / a.ftPerPx / 2} y={-5 * k} fontSize={9 * k} textAnchor="middle">{bar} ft</text>
+      </g>
+    </svg>
+  );
+}
+
+/** Small crop of the aerial photo the diagram was drawn from. */
+export function RoofInset({ a, url }: { a: Aerial; url: string }) {
+  const b = roofBox(a);
+  return (
+    <svg className="rp-roofinset" viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} preserveAspectRatio="xMidYMid slice">
+      <image href={url} width={1280} height={1280} />
+    </svg>
+  );
+}

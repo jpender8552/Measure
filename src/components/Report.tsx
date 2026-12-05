@@ -6,8 +6,8 @@ import { saveBrand, usePhotoUrls } from '../lib/store';
 import { IMAGERY_CREDIT } from '../lib/aerial';
 import { aerialRoof } from '../lib/measure';
 import { deckLines } from '../lib/takeoff';
-import { CLADDINGS, lineInfo, OPENINGS, ROOF_LINES, type Brand, type Project, type Swatch } from '../lib/types';
-import { DeckPlan, ElevationSvg, RoofPlan, type DesignSpec } from './ReportDrawings';
+import { CLADDINGS, OPENINGS, ROOF_LINES, type Brand, type Project, type Swatch } from '../lib/types';
+import { DeckPlan, ElevationSvg, RoofDiagram, RoofInset, RoofPlan, type DesignSpec } from './ReportDrawings';
 import { usePriced } from './Takeoff';
 import { Card, Field, ftIn, money, n0, n1 } from './ui';
 
@@ -155,33 +155,21 @@ export function Report({ p, update, brand, setBrand }: { p: Project; update: (p:
 
   // ── Top-down view ──
   if (p.aerial?.photoId && urls[p.aerial.photoId]) {
-    const a = p.aerial, air = aerialRoof(p), k = 1280 / 620;
+    const a = p.aerial, air = aerialRoof(p);
     pages.push({
       section: 'Top-down view',
       body: (
         <div className="rp-cols">
           <div>
-            <svg className="rp-aerial" viewBox="0 0 1280 1280">
-              <image href={urls[a.photoId!]} width={1280} height={1280} />
-              {a.items.map((it) => {
-                if (!it.pts) return null;
-                if (it.type === 'wall') return <polygon key={it.id} points={it.pts.map((q) => `${q.x},${q.y}`).join(' ')} fill="#facc15" fillOpacity={0.12} stroke="#facc15" strokeWidth={2 * k} />;
-                if (it.type !== 'line') return null;
-                const [q0, q1] = it.pts;
-                return (
-                  <g key={it.id}>
-                    <line x1={q0.x} y1={q0.y} x2={q1.x} y2={q1.y} stroke={lineInfo(it.kind).color} strokeWidth={3 * k} strokeLinecap="round" />
-                    <text x={(q0.x + q1.x) / 2} y={(q0.y + q1.y) / 2} fontSize={11 * k} textAnchor="middle" className="rp-aerial-t" strokeWidth={3 * k}>{Math.round(it.lengthFt)}'</text>
-                  </g>
-                );
-              })}
-            </svg>
-            <small className="rp-note">{IMAGERY_CREDIT}. North is up. Lengths on the image are flat (plan) distances.</small>
+            <RoofDiagram a={a} pitch={air.pitch} />
+            <small className="rp-note">North is up. Lengths are true lengths on the roof slope at {air.pitch}/12.</small>
           </div>
           <div>
             <T head={['From above', 'Total']} rows={[['Roof footprint (flat)', sf(air.planSqFt)], ['Footprint perimeter', f(air.perimeterFt)], ['Pitch used', `${air.pitch} / 12`], ['Roof area on the slope', sf(air.areaSqFt)], ['Squares', n1(air.areaSqFt / 100)]]} />
             <T head={['Roof lines (on the slope)', 'Qty', 'Length']} rows={ROOF_LINES.map((l) => { const list = a.items.filter((i) => i.type === 'line' && i.kind === l.id); const key = (l.id + 'Ft') as 'eaveFt' | 'rakeFt' | 'ridgeFt' | 'hipFt' | 'valleyFt'; return [l.name, list.length || '—', list.length ? f(air[key]) : '—']; })} />
             <div className="rp-legend">{ROOF_LINES.map((l) => <span key={l.id}><i style={{ background: l.color }} />{l.name}</span>)}</div>
+            <RoofInset a={a} url={urls[a.photoId!]} />
+            <small className="rp-note">Source image. {IMAGERY_CREDIT}.</small>
           </div>
         </div>
       ),

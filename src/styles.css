@@ -139,3 +139,6 @@ input.swatch { width: 46px; height: 40px; padding: 2px; flex: none; }
 .rp-aerial-t { fill: #fff; stroke: #000; paint-order: stroke; font-weight: 800; }
 .rp-note { display: block; font-size: 10px; color: #6b7280; margin-top: 4px; }
 .rp-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; margin-top: 8px; } .rp-legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.rp-roofplan { width: 100%; max-height: 560px; display: block; background: #fff; }
+.rp-roofplan-t { fill: #111; stroke: #fff; paint-order: stroke; font-weight: 800; }
+.rp-roofinset { width: 200px; height: 150px; display: block; border-radius: 6px; margin-top: 14px; }
