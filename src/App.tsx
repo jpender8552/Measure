@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Capture } from './components/Capture';
 import { Measure } from './components/Measure';
 import { PhotoEditor } from './components/PhotoEditor';
@@ -26,8 +26,34 @@ export function App() {
   const [editing, setEditing] = useState<string>();
   const [newName, setNewName] = useState('');
   const [brand, setBrand] = useState(loadBrand);
-  const theme = { '--g': brand.color, '--g2': brand.color } as React.CSSProperties;
+  const theme = { '--g': brand.color, '--g2': brand.accent } as React.CSSProperties;
   useEffect(() => saveProjects(projects), [projects]);
+
+  // The phone's Back button (Android) steps out of the photo editor, then out of the job, before leaving the app.
+  const pushed = useRef(0);
+  const live = useRef({ openId, editing });
+  live.current = { openId, editing };
+  const depth = (openId ? 1 : 0) + (editing ? 1 : 0);
+  useEffect(() => {
+    while (pushed.current < depth) {
+      try {
+        history.pushState({ gsm: pushed.current + 1 }, '');
+      } catch {
+        break;
+      }
+      pushed.current++;
+    }
+  }, [depth]);
+  const stepBack = () => (live.current.editing ? setEditing(undefined) : setOpenId(undefined));
+  useEffect(() => {
+    const onPop = () => {
+      pushed.current = Math.max(0, pushed.current - 1);
+      stepBack();
+    };
+    addEventListener('popstate', onPop);
+    return () => removeEventListener('popstate', onPop);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const goBack = () => (pushed.current > 0 ? history.back() : stepBack());
 
   const p = projects.find((x) => x.id === openId);
   const update = (n: Project) => setProjects((ps) => ps.map((x) => (x.id === n.id ? n : x)));
@@ -35,7 +61,7 @@ export function App() {
   if (!p) {
     return (
       <div className="app" style={theme}>
-        <header><h1>GS Measure</h1><span className="sub-h">{brand.company}</span></header>
+        <header><img className="hdr-logo" src={brand.logoReversed} alt={brand.company} /><span className="sub-h">Measure</span></header>
         <main>
           <form className="row" onSubmit={(e) => {
             e.preventDefault();
@@ -70,7 +96,7 @@ export function App() {
   return (
     <div className="app" style={theme}>
       <header className="no-print">
-        <button className="btn ghost light" onClick={() => setOpenId(undefined)}>‹ Jobs</button>
+        <button className="btn ghost light" onClick={goBack}>‹ Jobs</button>
         <input className="title-in light" value={p.name} onChange={(e) => update({ ...p, name: e.target.value })} />
       </header>
       <main>
@@ -81,7 +107,7 @@ export function App() {
         {tab === 'Report' && <Report p={p} update={update} brand={brand} setBrand={setBrand} />}
       </main>
       <nav className="tabs no-print">{TABS.map((t, i) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}><i>{i + 1}</i>{t}</button>)}</nav>
-      {editing && <Editor p={p} id={editing} update={update} close={() => setEditing(undefined)} />}
+      {editing && <Editor p={p} id={editing} update={update} close={goBack} />}
     </div>
   );
 }

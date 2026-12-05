@@ -53,7 +53,8 @@ function BrandForm({ brand, setBrand }: { brand: Brand; setBrand: (b: Brand) => 
     c.width = Math.round(bmp.width * k);
     c.height = Math.round(bmp.height * k);
     c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-    set({ logo: c.toDataURL('image/png') });
+    const logo = c.toDataURL('image/png');
+    set({ logo, logoReversed: logo });
   };
   const txt = (k: keyof Brand, label: string) => <Field label={label}><input value={brand[k]} onChange={(e) => set({ [k]: e.target.value })} /></Field>;
   return (
@@ -62,7 +63,8 @@ function BrandForm({ brand, setBrand }: { brand: Brand; setBrand: (b: Brand) => 
         <img className="logo-prev" src={brand.logo} alt="Logo" />
         <button className="btn" onClick={() => file.current?.click()}>Change logo</button>
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && loadLogo(e.target.files[0])} />
-        <Field label="Brand color"><input type="color" className="swatch" value={brand.color} onChange={(e) => set({ color: e.target.value })} /></Field>
+        <Field label="Primary"><input type="color" className="swatch" value={brand.color} onChange={(e) => set({ color: e.target.value })} /></Field>
+        <Field label="Accent"><input type="color" className="swatch" value={brand.accent} onChange={(e) => set({ accent: e.target.value })} /></Field>
       </div>
       <div className="form wide">
         {txt('company', 'Company name')}{txt('tagline', 'Tagline')}{txt('phone', 'Phone')}{txt('email', 'Email')}{txt('website', 'Website')}{txt('license', 'License #')}{txt('preparedBy', 'Prepared by')}
@@ -277,7 +279,7 @@ export function Report({ p, update, brand, setBrand }: { p: Project; update: (p:
   );
 
   const contact = [brand.phone, brand.email, brand.website, brand.license && `Lic. ${brand.license}`].filter(Boolean).join('  ·  ');
-  const style = { '--z': zoom, '--brand': brand.color } as React.CSSProperties;
+  const style = { '--z': zoom, '--brand': brand.color, '--accent': brand.accent } as React.CSSProperties;
 
   return (
     <>

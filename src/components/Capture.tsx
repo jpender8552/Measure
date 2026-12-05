@@ -5,12 +5,12 @@ import { Card, ConfirmBtn } from './ui';
 
 const EXTRA = ['Front-left corner', 'Front-right corner', 'Back-left corner', 'Back-right corner', 'Eave / soffit close-up', 'Roof', 'Deck', 'Existing siding close-up', 'Damage / detail'];
 
-function Shot({ label, onFile, small }: { label: string; onFile: (f: File) => void; small?: boolean }) {
+function Shot({ label, onFile, small, gallery }: { label: string; onFile: (f: File) => void; small?: boolean; gallery?: boolean }) {
   const ref = useRef<HTMLInputElement>(null);
   return (
     <>
       <button className={'btn ' + (small ? '' : 'primary')} onClick={() => ref.current?.click()}>{label}</button>
-      <input ref={ref} type="file" accept="image/*" capture="environment" hidden
+      <input ref={ref} type="file" accept="image/*" capture={gallery ? undefined : 'environment'} hidden
         onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) onFile(f);
@@ -59,7 +59,10 @@ export function Capture({ p, update, openEditor }: { p: Project; update: (p: Pro
                   <Shot small label={traced(e) ? 'Retake (clears tracing)' : 'Retake'} onFile={(f) => attach(e, f)} />
                 </>
               ) : (
-                <Shot label="Take photo" onFile={(f) => attach(e, f)} />
+                <>
+                  <Shot label="Take photo" onFile={(f) => attach(e, f)} />
+                  <Shot small gallery label="Choose from gallery" onFile={(f) => attach(e, f)} />
+                </>
               )}
             </div>
           </div>

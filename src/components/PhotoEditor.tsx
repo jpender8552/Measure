@@ -34,7 +34,13 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
   const elevRef = useRef(elev);
   elevRef.current = elev;
   const [tool, setTool] = useState<Tool>(elev.calibration ? 'select' : 'ref4');
-  const [draft, setDraft] = useState<Pt[]>([]);
+  // Points placed so far. Mirrored in a ref so taps landing faster than a re-render are never dropped.
+  const [draft, setDraftState] = useState<Pt[]>([]);
+  const draftRef = useRef<Pt[]>([]);
+  const setDraft = (pts: Pt[]) => {
+    draftRef.current = pts;
+    setDraftState(pts);
+  };
   const [sel, setSel] = useState<string>();
   const [openKind, setOpenKind] = useState<OpeningKind>('window');
   const [lineKind, setLineKind] = useState<LineKind>('eave');
@@ -83,7 +89,7 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
       setSel(el?.getAttribute('data-item') ?? undefined);
       return;
     }
-    const pts = [...draft, p];
+    const pts = [...draftRef.current, p];
     if (tool === 'wall' || tool === 'gable') return setDraft(pts);
     const need = tool === 'ref4' ? 4 : 2;
     if (pts.length < need) return setDraft(pts);
@@ -271,8 +277,9 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
       </div>
 
       {refDlg && (
-        <div className="modal" onClick={() => setRefDlg(undefined)}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        // Dismiss on a fresh press of the backdrop only: the click that trails the tap which opened this must not close it.
+        <div className="modal" onPointerDown={(e) => e.target === e.currentTarget && setRefDlg(undefined)}>
+          <div className="sheet">
             <h3>{refDlg.type === 'quad' ? 'What did you mark?' : 'How long is that line?'}</h3>
             {refDlg.type === 'quad' && (<>
               <div className="list">{REFS.map((r) => <button key={r.label} className="btn block" onClick={() => applyRef(r.w, r.h, r.label)}>{r.label}</button>)}</div>

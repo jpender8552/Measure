@@ -28,17 +28,18 @@ export const defaultSettings = (): Settings => ({
 });
 
 export const defaultDesign = (): Design => ({
-  body: { name: 'Body color', hex: '#7d8a8c' },
-  accent: { name: 'Accent color', hex: '#4a5a5e' },
-  trim: { name: 'Trim color', hex: '#f4f1ea' },
+  body: { name: 'Body color', hex: '#46534e' },
+  accent: { name: 'Accent color', hex: '#9e8965' },
+  trim: { name: 'Trim color', hex: '#f5f1e7' },
   notes: '',
 });
 
+// From the GS Exterior Experts Brand Guidelines (v1.2, January 2026): black + gold, Nunito Sans.
 export const defaultBrand = (): Brand => ({
-  company: 'GS Exterior Experts', tagline: 'Siding · Windows · Roofing · Decks', phone: '', email: '', website: '', license: '', preparedBy: '',
-  color: '#1f2937', logo: './gs-logo.png',
+  company: 'GS Exterior Experts', tagline: 'Siding · Windows · Roofing · Stucco · Stone · Decking', phone: '', email: '', website: '', license: '', preparedBy: '',
+  color: '#000000', accent: '#d49e1b', logo: './gs-logo.svg', logoReversed: './gs-logo-reversed.svg',
 });
-const BRAND = 'gsm.brand.v1';
+const BRAND = 'gsm.brand.v2';
 export function loadBrand(): Brand {
   try {
     return { ...defaultBrand(), ...JSON.parse(localStorage.getItem(BRAND) ?? '{}') };

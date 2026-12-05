@@ -169,9 +169,12 @@ export interface Brand {
   website: string;
   license: string;
   preparedBy: string;
+  /** Primary (dark) brand color and the accent used on it. */
   color: string;
-  /** Logo as a data: URL, or a path to a bundled image. */
+  accent: string;
+  /** Logo for light backgrounds and for dark ones: a data: URL or a bundled image path. */
   logo: string;
+  logoReversed: string;
 }
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
