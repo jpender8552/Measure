@@ -70,6 +70,37 @@ export function roofSection(s: RoofSection): RoofTotals {
   return { ...base, eaveFt: 2 * (L + W), rakeFt: 0, ridgeFt: long - short, hipFt: 4 * hip };
 }
 
+/** Roof pitch for the job: set on the aerial view, else the typical rake measured on the photos, else 6/12. */
+export function jobPitch(p: Project): number {
+  if (p.aerial?.pitch) return p.aerial.pitch;
+  const seen = p.elevations.flatMap((e) => e.items).flatMap((i) => (i.type === 'line' && i.kind === 'rake' && i.pitch ? [i.pitch] : [])).sort((a, b) => a - b);
+  return seen.length ? seen[Math.floor(seen.length / 2)] : 6;
+}
+
+/** Roof totals from the top-down view: flat (plan) sizes raised to the roof slope. */
+export function aerialRoof(p: Project): RoofTotals & { planSqFt: number; perimeterFt: number; pitch: number; eaveRuns: number } {
+  const pitch = jobPitch(p);
+  const slope = Math.hypot(1, pitch / 12);
+  // Hips and valleys run at 45° in plan between equal-pitch planes.
+  const diag = Math.hypot(1, pitch / 12 / Math.SQRT2);
+  const t = { areaSqFt: 0, eaveFt: 0, rakeFt: 0, ridgeFt: 0, hipFt: 0, valleyFt: 0, planSqFt: 0, perimeterFt: 0, pitch, eaveRuns: 0 };
+  for (const i of p.aerial?.items ?? []) {
+    if (i.type === 'wall') {
+      t.planSqFt += i.areaSqFt;
+      t.areaSqFt += i.areaSqFt * slope;
+      const q = i.pts && p.aerial!.ftPerPx ? i.pts : undefined;
+      if (q) t.perimeterFt += q.reduce((sum, a, k) => sum + dist(a, q[(k + 1) % q.length]) * p.aerial!.ftPerPx, 0);
+    } else if (i.type === 'line') {
+      if (i.kind === 'eave') { t.eaveFt += i.lengthFt; t.eaveRuns++; }
+      else if (i.kind === 'ridge') t.ridgeFt += i.lengthFt;
+      else if (i.kind === 'rake') t.rakeFt += i.lengthFt * slope;
+      else if (i.kind === 'hip') t.hipFt += i.lengthFt * diag;
+      else if (i.kind === 'valley') t.valleyFt += i.lengthFt * diag;
+    }
+  }
+  return t;
+}
+
 export interface CladdingTotals { gross: number; net: number; starterFt: number }
 export interface Summary {
   wallGross: number;
@@ -160,11 +191,14 @@ export function summarize(p: Project): Summary {
     (Object.keys(t) as (keyof RoofTotals)[]).forEach((k) => (s.roof[k] += t[k]));
     if (sec.style === 'hip') s.hasHip = true;
   }
+  const air = aerialRoof(p);
+  (Object.keys(s.roof) as (keyof RoofTotals)[]).forEach((k) => (s.roof[k] += air[k]));
+  if (air.hipFt > 0) s.hasHip = true;
   if (p.settings.edgeSource === 'roof') {
     s.eaveFt = s.roof.eaveFt;
     s.rakeFt = s.roof.rakeFt;
     s.gutterFt = s.roof.eaveFt;
-    s.gutterRuns = p.roof.reduce((n, r) => n + (r.style === 'shed' ? 1 : r.style === 'gable' ? 2 : 4), 0);
+    s.gutterRuns = air.eaveRuns + p.roof.reduce((n, r) => n + (r.style === 'shed' ? 1 : r.style === 'gable' ? 2 : 4), 0);
   }
   s.deckArea = p.decks.reduce((a: number, d: Deck) => a + d.widthFt * d.depthFt, 0);
   return s;

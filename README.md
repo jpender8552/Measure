@@ -69,3 +69,24 @@ correct or add anything the detection missed.
 Works as an installable web app on both iPhone (Safari → Share → Add to Home Screen) and Android
 (Chrome → Install app). Branding (logo, black/gold palette, Nunito Sans) follows the 2026 GS Exterior Experts
 brand guidelines and can be changed under Report → Company branding.
+
+## Hands-off measuring
+
+With auto-measure turned on (Capture tab), each elevation photo is analysed as soon as it is taken. The only
+question the crew answers per side is the real size of one door (or a window they can reach with a tape):
+tap **Confirm door size**, pick a size, and the app moves to the next side. Everything else is already measured
+and can be checked or corrected on the photo.
+
+## Top-down (aerial) view
+
+On the Capture tab, enter the address (or tap **Use my location** at the house) and **Get aerial view**. The app
+builds a straight-down image from map tiles, which have a known ground size per pixel, so it is to scale with no
+reference. Auto-measure outlines the roof and marks eaves, rakes, ridges, hips and valleys; they can be traced or
+corrected by hand in the same editor. Flat sizes are raised to the roof slope using the pitch measured from the
+rakes on the elevation photos (editable on the Measure tab). Results feed the roofing and gutter takeoff and get
+their own report page.
+
+- Address lookup: OpenStreetMap Nominatim. Imagery: Esri World Imagery (`src/lib/aerial.ts`, one constant to swap).
+  Check Esri's terms for commercial use before rolling out; an ArcGIS account may be required.
+- Imagery is typically 0.3-0.5 ft per pixel, less in rural areas, and trees can hide roof edges.
+- One pitch is applied to the whole roof.

@@ -19,7 +19,7 @@ export const OPENINGS: { id: OpeningKind; name: string }[] = [
   { id: 'garage', name: 'Garage door' },
 ];
 
-export type LineKind = 'eave' | 'rake' | 'outsideCorner' | 'insideCorner' | 'band';
+export type LineKind = 'eave' | 'rake' | 'outsideCorner' | 'insideCorner' | 'band' | 'ridge' | 'hip' | 'valley';
 export const LINES: { id: LineKind; name: string; color: string }[] = [
   { id: 'eave', name: 'Eave', color: '#dc2626' },
   { id: 'rake', name: 'Rake', color: '#ea580c' },
@@ -27,6 +27,16 @@ export const LINES: { id: LineKind; name: string; color: string }[] = [
   { id: 'insideCorner', name: 'Inside corner', color: '#0891b2' },
   { id: 'band', name: 'Band / frieze trim', color: '#db2777' },
 ];
+
+/** Line kinds used on the top-down (aerial) view. */
+export const ROOF_LINES: { id: LineKind; name: string; color: string }[] = [
+  { id: 'eave', name: 'Eave', color: '#dc2626' },
+  { id: 'rake', name: 'Rake', color: '#ea580c' },
+  { id: 'ridge', name: 'Ridge', color: '#facc15' },
+  { id: 'hip', name: 'Hip', color: '#22c55e' },
+  { id: 'valley', name: 'Valley', color: '#38bdf8' },
+];
+export const lineInfo = (k: LineKind) => LINES.find((x) => x.id === k) ?? ROOF_LINES.find((x) => x.id === k)!;
 
 interface BaseItem {
   id: string;
@@ -40,7 +50,8 @@ interface BaseItem {
 }
 export interface WallItem extends BaseItem {
   type: 'wall';
-  shape: 'wall' | 'gable';
+  /** 'roof' is a roof outline traced on the top-down view. */
+  shape: 'wall' | 'gable' | 'roof';
   widthFt: number;
   heightFt: number;
   areaSqFt: number;
@@ -71,6 +82,20 @@ export interface Elevation {
   photoId?: string;
   calibration?: Calibration;
   items: Item[];
+  /** Scale reference proposed by auto-detect, waiting for someone to confirm its real size. */
+  refGuess?: { kind: string; pts: Pt[] };
+  /** True for the top-down (aerial) view, whose scale comes from the map. */
+  plan?: boolean;
+}
+
+/** Top-down aerial image of the property. Traced like an elevation, but already to scale. */
+export interface Aerial extends Elevation {
+  lat: number;
+  lon: number;
+  zoom: number;
+  ftPerPx: number;
+  /** Roof pitch (rise per 12) used to turn flat areas into roof areas. Unset = taken from the rakes measured on the photos. */
+  pitch?: number;
 }
 
 export interface RoofSection {
@@ -147,6 +172,7 @@ export interface Project {
   elevations: Elevation[];
   extraPhotos: ExtraPhoto[];
   roof: RoofSection[];
+  aerial?: Aerial;
   decks: Deck[];
   settings: Settings;
   custom: CustomLine[];

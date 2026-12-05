@@ -163,3 +163,44 @@ describe('auto-detect', () => {
     expect(eave.lengthFt).toBeCloseTo(40, 1);
   });
 });
+
+import { ftPerPixel, tileXY } from '../src/lib/aerial';
+import { toRoofItems } from '../src/lib/detect';
+import { aerialRoof, summarize as sum2 } from '../src/lib/measure';
+import { newProject as np } from '../src/lib/store';
+
+describe('top-down view', () => {
+  it('knows the ground size of a map pixel', () => {
+    expect(ftPerPixel(0, 20)).toBeCloseTo(0.4898, 3);
+    expect(ftPerPixel(60, 20)).toBeCloseTo(0.2449, 3);
+    const t = tileXY(38.8977, -77.0365, 19);
+    expect([Math.floor(t.x), Math.floor(t.y)]).toEqual([149951, 200563]);
+  });
+
+  it('turns a traced gable roof into roof quantities', () => {
+    // 40' x 30' gable roof at 0.25 ft per pixel, ridge along the 40' length, 6/12 pitch.
+    const items = toRoofItems({
+      roofs: [{ corners: [{ x: 100, y: 100 }, { x: 260, y: 100 }, { x: 260, y: 220 }, { x: 100, y: 220 }] }],
+      lines: [
+        { kind: 'eave', a: { x: 100, y: 100 }, b: { x: 260, y: 100 } }, { kind: 'eave', a: { x: 100, y: 220 }, b: { x: 260, y: 220 } },
+        { kind: 'rake', a: { x: 100, y: 100 }, b: { x: 100, y: 220 } }, { kind: 'rake', a: { x: 260, y: 100 }, b: { x: 260, y: 220 } },
+        { kind: 'ridge', a: { x: 100, y: 160 }, b: { x: 260, y: 160 } },
+      ],
+    }, 1, { w: 1280, h: 1280 });
+    const p = np('t');
+    p.aerial = { ...rm({ id: 'aerial', name: 'Top', include: true, plan: true, items, calibration: { type: 'line', pts: [{ x: 0, y: 0 }, { x: 100, y: 0 }], lengthIn: 100 * 0.25 * 12 } }), lat: 0, lon: 0, zoom: 20, ftPerPx: 0.25, pitch: 6 };
+    const a = aerialRoof(p);
+    const slope = Math.hypot(1, 0.5);
+    expect(a.planSqFt).toBeCloseTo(1200, 0);
+    expect(a.perimeterFt).toBeCloseTo(140, 1);
+    expect(a.areaSqFt).toBeCloseTo(1200 * slope, 0);
+    expect(a.eaveFt).toBeCloseTo(80, 1);
+    expect(a.ridgeFt).toBeCloseTo(40, 1);
+    expect(a.rakeFt).toBeCloseTo(60 * slope, 1);
+    p.settings.edgeSource = 'roof';
+    const m = sum2(p);
+    expect(m.roof.areaSqFt).toBeCloseTo(1200 * slope, 0);
+    expect(m.gutterFt).toBeCloseTo(80, 1);
+    expect(m.gutterRuns).toBe(2);
+  });
+});

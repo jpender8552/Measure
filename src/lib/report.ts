@@ -30,7 +30,7 @@ export function buildReport(p: Project): ReportModel {
   const zero = (): Totals => ({ facades: 0, openingsArea: 0, qty: 0, topsFt: 0, sillsFt: 0, sidesFt: 0, starterFt: 0 });
   const m: ReportModel = {
     labels, facades: [], openings: [], siding: zero(), other: zero(), perElevation: [],
-    lines: { eave: { qty: 0, ft: 0 }, rake: { qty: 0, ft: 0 }, outsideCorner: { qty: 0, ft: 0 }, insideCorner: { qty: 0, ft: 0 }, band: { qty: 0, ft: 0 } },
+    lines: { eave: { qty: 0, ft: 0 }, rake: { qty: 0, ft: 0 }, outsideCorner: { qty: 0, ft: 0 }, insideCorner: { qty: 0, ft: 0 }, band: { qty: 0, ft: 0 }, ridge: { qty: 0, ft: 0 }, hip: { qty: 0, ft: 0 }, valley: { qty: 0, ft: 0 } },
     waste: { pcts: [], rows: [] },
   };
   let under20 = 0, under33 = 0;

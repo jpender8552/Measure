@@ -1,4 +1,4 @@
-import { roofSection, summarize, wallArea } from '../lib/measure';
+import { aerialRoof, jobPitch, roofSection, summarize, wallArea } from '../lib/measure';
 import { CLADDINGS, LINES, OPENINGS, uid, type Cladding, type Deck, type Elevation, type Item, type LineKind, type OpeningKind, type Project, type RoofSection } from '../lib/types';
 import { Card, Field, Num, n0, n1 } from './ui';
 
@@ -90,7 +90,20 @@ export function Measure({ p, update, openEditor }: { p: Project; update: (p: Pro
       })}
 
       <Card title="Roof" right={<button className="btn" onClick={() => update({ ...p, roof: [...p.roof, { id: uid(), name: `Section ${p.roof.length + 1}`, style: 'gable', lengthFt: 0, widthFt: 0, pitch: 6, overhangIn: 12, valleyFt: 0 }] })}>+ Section</button>}>
-        <p className="muted">Enter each roof section from its footprint. Pitch shows on any rake you trace on a gable photo.</p>
+        {p.aerial ? (() => {
+          const a = aerialRoof(p);
+          return (
+            <div className="sub">
+              <div className="row between"><b>From the top-down view</b><button className="btn" onClick={() => openEditor('aerial')}>Open</button></div>
+              <div className="form">
+                <Field label="Roof pitch (/12)"><Num value={jobPitch(p)} onChange={(v) => update({ ...p, aerial: { ...p.aerial!, pitch: v || undefined } })} /></Field>
+              </div>
+              <small className="muted">{n0(a.areaSqFt)} sf · {n1(a.areaSqFt / 100)} sq · footprint {n0(a.planSqFt)} sf, {n0(a.perimeterFt)}' around · eave {n0(a.eaveFt)}' · rake {n0(a.rakeFt)}' · ridge {n0(a.ridgeFt)}' · hip {n0(a.hipFt)}' · valley {n0(a.valleyFt)}'</small>
+              <small className="muted">{p.aerial.pitch ? 'Pitch entered by hand.' : 'Pitch taken from the rakes measured on the photos (6/12 if none yet). Change it if you know better.'}</small>
+            </div>
+          );
+        })() : <p className="muted">Get the top-down view on the Capture tab to measure the roof from above, or enter sections by hand below.</p>}
+        <p className="muted">Hand-entered sections add to the top-down roof — use them only for parts the aerial view does not cover.</p>
         {p.roof.map((r) => {
           const t = roofSection(r);
           return (
@@ -114,7 +127,7 @@ export function Measure({ p, update, openEditor }: { p: Project; update: (p: Pro
         <Field label="Fascia, soffit & gutter lengths come from">
           <select value={p.settings.edgeSource} onChange={(e) => setS({ edgeSource: e.target.value as 'elevations' | 'roof' })}>
             <option value="elevations">Eave / rake lines measured on the elevations</option>
-            <option value="roof">The roof sections above</option>
+            <option value="roof">The roof (top-down view and sections above)</option>
           </select>
         </Field>
       </Card>

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { calibrationMatrix, centroid, orderQuad, type Pt } from '../lib/geometry';
 import { openingQuad, remeasure } from '../lib/measure';
-import { CLADDINGS, LINES, OPENINGS, uid, type Cladding, type Elevation, type Item, type LineKind, type OpeningKind } from '../lib/types';
-import { aiReady, detect, DetectError, loadAi, saveAi, type Detected } from '../lib/detect';
+import { CLADDINGS, LINES, lineInfo, OPENINGS, ROOF_LINES, uid, type Cladding, type Elevation, type Item, type LineKind, type OpeningKind } from '../lib/types';
+import { IMAGERY_CREDIT } from '../lib/aerial';
+import { aiReady, detect, detectAerial, DetectError, loadAi, type AiSettings } from '../lib/detect';
+import { AiSetup } from './AiSetup';
 import { getPhoto } from '../lib/store';
 import { ftIn } from './ui';
 
@@ -35,7 +37,8 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
   viewRef.current = view;
   const elevRef = useRef(elev);
   elevRef.current = elev;
-  const [tool, setTool] = useState<Tool>(elev.calibration ? 'select' : 'ref4');
+  const plan = !!elev.plan;
+  const [tool, setTool] = useState<Tool>(elev.calibration ? (plan && !elev.items.length ? 'wall' : 'select') : 'ref4');
   // Points placed so far. Mirrored in a ref so taps landing faster than a re-render are never dropped.
   const [draft, setDraftState] = useState<Pt[]>([]);
   const draftRef = useRef<Pt[]>([]);
@@ -50,7 +53,7 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
   const [refDlg, setRefDlg] = useState<{ type: 'quad' | 'line'; pts: Pt[]; found?: boolean }>();
   const [refW, setRefW] = useState('');
   const [refH, setRefH] = useState('');
-  const [ai, setAi] = useState(loadAi);
+  const [ai, setAi] = useState<AiSettings>(loadAi);
   const [aiDlg, setAiDlg] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string>();
@@ -110,7 +113,7 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
 
   const finishPoly = () => {
     if (draft.length < 3) return;
-    addItem({ id: uid(), type: 'wall', shape: tool === 'gable' ? 'gable' : 'wall', cladding, widthFt: 0, heightFt: 0, areaSqFt: 0, pts: draft });
+    addItem({ id: uid(), type: 'wall', shape: plan ? 'roof' : tool === 'gable' ? 'gable' : 'wall', cladding: plan ? 'none' : cladding, widthFt: 0, heightFt: 0, areaSqFt: 0, pts: draft });
     setDraft([]);
   };
 
@@ -178,14 +181,14 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
     try {
       const blob = await getPhoto(elev.photoId);
       if (!blob) throw new DetectError('The photo is no longer on this device.');
-      const found: Detected = await detect(blob, settings);
+      const found = plan ? { items: await detectAerial(blob, settings), reference: undefined } : await detect(blob, settings);
       const e = elevRef.current;
       // A re-run replaces earlier unreviewed detections; anything traced or already checked stays.
       commit({ ...e, items: [...e.items.filter((i) => !i.auto), ...found.items] });
       setSel(undefined);
       setDraft([]);
       setTool('select');
-      if (!found.items.length) setNote('Nothing found on this photo. Trace it by hand.');
+      if (!found.items.length) setNote(plan ? 'Could not make out the roof. Trace it by hand.' : 'Nothing found on this photo. Trace it by hand.');
       if (!e.calibration && found.reference) {
         setRefW('');
         setRefH('');
@@ -223,7 +226,7 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
         <button className="btn ghost" onClick={onClose}>‹ Done</button>
         <b>{elev.name}</b>
         <button className="btn auto" disabled={busy} onClick={() => runDetect()}>{busy ? 'Looking…' : '✦ Auto-detect'}</button>
-        <span className={'pill ' + (H ? 'ok' : 'warn')}>{H ? (elev.calibration!.type === 'quad' ? 'Scaled ✓' : 'Scaled (2-pt)') : 'No scale yet'}</span>
+        <span className={'pill ' + (H ? 'ok' : 'warn')}>{plan ? 'Map scale ✓' : H ? (elev.calibration!.type === 'quad' ? 'Scaled ✓' : 'Scaled (2-pt)') : 'No scale yet'}</span>
       </div>
 
       <div ref={box} className="stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
@@ -232,7 +235,7 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
           <div style={{ transform: `translate(${view.x}px,${view.y}px) scale(${view.s})`, transformOrigin: '0 0', width: img.w, height: img.h, position: 'absolute' }}>
             <img src={url} width={img.w} height={img.h} draggable={false} alt="" />
             <svg width={img.w} height={img.h} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
-              {elev.calibration && (
+              {elev.calibration && !plan && (
                 <g>
                   <polygon points={str(elev.calibration.pts)} fill="none" stroke="#facc15" strokeWidth={2.5 * k} strokeDasharray={`${6 * k} ${4 * k}`} />
                   {label({ x: centroid(elev.calibration.pts).x, y: Math.min(...elev.calibration.pts.map((q) => q.y)) - 12 * k }, elev.calibration.type === 'quad' ? `REF ${ftIn(elev.calibration.widthIn)} × ${ftIn(elev.calibration.heightIn)}` : `REF ${ftIn(elev.calibration.lengthIn)}`, 'cal')}
@@ -243,7 +246,7 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
                 if (!it.pts) return null;
                 const on = it.id === sel;
                 if (it.type === 'wall') {
-                  const c = CLADDINGS.find((x) => x.id === it.cladding)!.color;
+                  const c = it.shape === 'roof' ? '#facc15' : CLADDINGS.find((x) => x.id === it.cladding)!.color;
                   return (
                     <g key={it.id}>
                       <polygon data-item={it.id} points={str(it.pts)} fill={c} fillOpacity={on ? 0.4 : 0.22} stroke={c} strokeWidth={(on ? 3.5 : 2) * k} strokeDasharray={dash(it)} />
@@ -262,7 +265,7 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
                     </g>
                   );
                 }
-                const c = LINES.find((x) => x.id === it.kind)!.color;
+                const c = lineInfo(it.kind).color;
                 return (
                   <g key={it.id}>
                     <line x1={it.pts[0].x} y1={it.pts[0].y} x2={it.pts[1].x} y2={it.pts[1].y} stroke="transparent" strokeWidth={24 * k} data-item={it.id} />
@@ -290,13 +293,13 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
             </>)}
           </div>
         )}
-        <div className="hint">{needsCal ? 'Set the scale first: pick “Reference” and mark something of known size.' : HINT[tool]}</div>
+        <div className="hint">{needsCal ? 'Set the scale first: pick “Reference” and mark something of known size.' : plan && tool === 'wall' ? 'Tap each corner of the roof edge, all the way round, then Done.' : plan && tool === 'line' ? 'Pick the kind of roof line, then tap both ends.' : HINT[tool]}</div>
 
         {tool === 'select' && selected && (
           <div className="row wrap">
             {selected.type === 'wall' && (<>
-              <b>{selected.shape === 'gable' ? 'Gable' : 'Wall'} · {selected.widthFt.toFixed(1)}' × {selected.heightFt.toFixed(1)}' · {Math.round(selected.areaSqFt)} sf</b>
-              <select value={selected.cladding} onChange={(e) => update({ cladding: e.target.value as Cladding })}>{CLADDINGS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+              <b>{selected.shape === 'roof' ? 'Roof outline (flat)' : selected.shape === 'gable' ? 'Gable' : 'Wall'} · {selected.widthFt.toFixed(1)}' × {selected.heightFt.toFixed(1)}' · {Math.round(selected.areaSqFt)} sf</b>
+              {!plan && <select value={selected.cladding} onChange={(e) => update({ cladding: e.target.value as Cladding })}>{CLADDINGS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
             </>)}
             {selected.type === 'opening' && (<>
               <b>{ftIn(selected.widthIn)} × {ftIn(selected.heightIn)}</b>
@@ -304,14 +307,14 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
             </>)}
             {selected.type === 'line' && (<>
               <b>{selected.lengthFt.toFixed(1)}'{selected.pitch ? ` · ${selected.pitch}/12 pitch` : ''}</b>
-              <select value={selected.kind} onChange={(e) => update({ kind: e.target.value as LineKind })}>{LINES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+              <select value={selected.kind} onChange={(e) => update({ kind: e.target.value as LineKind })}>{(plan ? ROOF_LINES : LINES).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
             </>)}
             <button className="btn danger" onClick={() => { commit({ ...elev, items: elev.items.filter((i) => i.id !== sel) }); setSel(undefined); }}>Delete</button>
           </div>
         )}
         {(tool === 'wall' || tool === 'gable') && (
           <div className="row wrap">
-            <select value={cladding} onChange={(e) => setCladding(e.target.value as Cladding)}>{CLADDINGS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+            {!plan && <select value={cladding} onChange={(e) => setCladding(e.target.value as Cladding)}>{CLADDINGS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
             <button className="btn" disabled={!draft.length} onClick={() => setDraft(draft.slice(0, -1))}>Undo</button>
             <button className="btn primary" disabled={draft.length < 3} onClick={finishPoly}>Done ({draft.length})</button>
           </div>
@@ -320,11 +323,11 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
           <div className="chips">{OPENINGS.map((o) => <button key={o.id} className={'chip' + (openKind === o.id ? ' on' : '')} onClick={() => setOpenKind(o.id)}>{o.name}</button>)}</div>
         )}
         {tool === 'line' && (
-          <div className="chips">{LINES.map((o) => <button key={o.id} className={'chip' + (lineKind === o.id ? ' on' : '')} style={lineKind === o.id ? { background: o.color, borderColor: o.color } : undefined} onClick={() => setLineKind(o.id)}>{o.name}</button>)}</div>
+          <div className="chips">{(plan ? ROOF_LINES : LINES).map((o) => <button key={o.id} className={'chip' + (lineKind === o.id ? ' on' : '')} style={lineKind === o.id ? { background: o.color, borderColor: o.color } : undefined} onClick={() => setLineKind(o.id)}>{o.name}</button>)}</div>
         )}
 
         <div className="tools">
-          {([['select', 'Select'], ['ref4', 'Reference'], ['ref2', '2-pt scale'], ['wall', 'Wall'], ['gable', 'Gable'], ['opening', 'Opening'], ['line', 'Line']] as [Tool, string][]).map(([t, n]) => (
+          {((plan ? [['select', 'Select'], ['wall', 'Roof outline'], ['line', 'Roof line']] : [['select', 'Select'], ['ref4', 'Reference'], ['ref2', '2-pt scale'], ['wall', 'Wall'], ['gable', 'Gable'], ['opening', 'Opening'], ['line', 'Line']]) as [Tool, string][]).map(([t, n]) => (
             <button key={t} className={'tool' + (tool === t ? ' on' : '')} onClick={() => { setTool(t); setDraft([]); }}>{n}</button>
           ))}
         </div>
@@ -348,20 +351,8 @@ export function PhotoEditor({ elev, url, onChange, onClose }: { elev: Elevation;
           </div>
         </div>
       )}
-      {aiDlg && (
-        <div className="modal" onPointerDown={(e) => e.target === e.currentTarget && setAiDlg(false)}>
-          <div className="sheet">
-            <h3>Auto-detect setup</h3>
-            <p className="muted">Auto-detect sends this photo to Claude (Anthropic) to find the walls, openings and roof lines. It needs an Anthropic API key, saved on this device only. Each photo costs a few cents.</p>
-            <label className="fld">Anthropic API key<input type="password" autoComplete="off" placeholder="sk-ant-…" value={ai.apiKey} onChange={(e) => setAi({ ...ai, apiKey: e.target.value.trim() })} /></label>
-            <label className="fld">Or your relay server address (optional)<input inputMode="url" autoComplete="off" placeholder="https://…" value={ai.baseUrl} onChange={(e) => setAi({ ...ai, baseUrl: e.target.value.trim() })} /></label>
-            <div className="row">
-              <button className="btn" onClick={() => setAiDlg(false)}>Cancel</button>
-              <button className="btn primary" disabled={!aiReady(ai)} onClick={() => { saveAi(ai); setAiDlg(false); runDetect(ai); }}>Save and detect</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {plan && <div className="credit">{IMAGERY_CREDIT}</div>}
+      {aiDlg && <AiSetup onClose={() => setAiDlg(false)} onSaved={(v) => { setAi(v); setAiDlg(false); runDetect(v); }} />}
     </div>
   );
 }

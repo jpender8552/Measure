@@ -10,7 +10,7 @@ import { uid, type Item } from './types';
 const P = z.object({ x: z.number(), y: z.number() });
 export const DetectionSchema = z.object({
   reference: z
-    .object({ kind: z.enum(['garage_double', 'garage_single', 'entry_door', 'patio_door']), corners: z.array(P) })
+    .object({ kind: z.enum(['garage_double', 'garage_single', 'entry_door', 'patio_door', 'window']), corners: z.array(P) })
     .nullable(),
   walls: z.array(
     z.object({
@@ -30,7 +30,7 @@ Mark what is on the ONE wall plane that faces the camera most directly. Ignore s
 
 Give every position as absolute pixel coordinates in this image, origin at the top left. Place each point on the true corner of the thing itself, as precisely as you can — these points are turned into measurements.
 
-- reference: the best object of standard size for setting the scale — prefer a garage door, otherwise an entry door or patio door. Give the 4 corners of the door slab/panel itself (not the trim). null if none is clearly and fully visible.
+- reference: the one object the crew will use to set the scale. Prefer a garage door, then an entry door or patio door (standard sizes). If the wall has no door, pick the largest ground-floor window a person could reach with a tape measure. Give the 4 corners of the door slab/panel or window frame itself (not the trim). null if nothing suitable is clearly and fully visible.
 - walls: each area of wall cladding as a polygon, corners in order around the outline. Follow the wall from foundation/grade line up to the soffit, between the outside corners. Use shape "gable" for the triangular area under a pitched roof (3 corners) and "wall" for everything else. Split areas where the cladding material changes. cladding: lap (horizontal boards), panel (flat vertical sheets), bnb (board and batten), shake (shingles), stucco, stone, or none for brick and anything else that is not being re-sided.
 - openings: every window, entry door, patio door and garage door in those walls. Give the 4 corners of the unit itself (frame edge, excluding trim and shutters), even when it is seen at an angle. Include a partly hidden one only if you can place all 4 corners with confidence.
 - lines: eave (horizontal roof edge / fascia / gutter line), rake (sloped roof edge on a gable), outsideCorner and insideCorner (vertical wall corners, full height), band (horizontal trim band or frieze board across the wall). Each as its two end points.
@@ -123,7 +123,7 @@ async function toJpeg(photo: Blob): Promise<{ data: string; sent: { w: number; h
 /** Friendly failure the editor can show as-is. */
 export class DetectError extends Error {}
 
-export async function detect(photo: Blob, ai: AiSettings): Promise<Detected> {
+async function ask<T extends z.ZodType>(photo: Blob, prompt: (w: number, h: number) => string, schema: T, ai: AiSettings) {
   const { data, sent, size } = await toJpeg(photo);
   // With a relay server the key lives there; the phone sends a placeholder.
   const client = new Anthropic({ apiKey: ai.apiKey || 'relay', baseURL: ai.baseUrl || undefined, dangerouslyAllowBrowser: true });
@@ -133,27 +133,67 @@ export async function detect(photo: Blob, ai: AiSettings): Promise<Detected> {
       max_tokens: 16000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
-      output_config: { effort: 'high', format: zodOutputFormat(DetectionSchema) },
+      output_config: { effort: 'high', format: zodOutputFormat(schema) },
       messages: [
         {
           role: 'user',
           content: [
             // Sent at exactly the size Claude works at, so returned pixels need no guesswork; a silent resize would be an error.
             { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data }, transformations: { oversized_image: 'error' } },
-            { type: 'text', text: PROMPT(sent.w, sent.h) },
+            { type: 'text', text: prompt(sent.w, sent.h) },
           ],
         },
       ],
     });
     if (res.stop_reason === 'refusal') throw new DetectError('Claude declined to analyse this photo. Trace it by hand instead.');
     if (res.stop_reason === 'max_tokens' || !res.parsed_output) throw new DetectError('The answer came back incomplete. Try again, or trace this one by hand.');
-    return toItems(res.parsed_output, size.w / sent.w, size);
+    return { out: res.parsed_output as z.infer<T>, scale: size.w / sent.w, size };
   } catch (e) {
     if (e instanceof DetectError) throw e;
-    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) throw new DetectError('The API key was not accepted. Check it in Auto-detect settings.');
+    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) throw new DetectError('The API key was not accepted. Check it in auto-measure setup.');
     if (e instanceof Anthropic.RateLimitError) throw new DetectError('Too many requests right now. Wait a minute and try again.');
     if (e instanceof Anthropic.APIConnectionError) throw new DetectError('Could not reach the detection service. Check your signal and try again.');
     if (e instanceof Anthropic.APIError) throw new DetectError(`Detection failed (${e.status ?? 'error'}). Trace by hand, or try again.`);
     throw e;
   }
+}
+
+export async function detect(photo: Blob, ai: AiSettings): Promise<Detected> {
+  const { out, scale, size } = await ask(photo, PROMPT, DetectionSchema, ai);
+  return toItems(out, scale, size);
+}
+
+// ── Top-down (aerial) view ────────────────────────────────────────────────
+export const RoofSchema = z.object({
+  roofs: z.array(z.object({ corners: z.array(P) })),
+  lines: z.array(z.object({ kind: z.enum(['eave', 'rake', 'ridge', 'hip', 'valley']), a: P, b: P })),
+});
+export type RoofDetection = z.infer<typeof RoofSchema>;
+
+const ROOF_PROMPT = (w: number, h: number) => `This is a straight-down aerial image (${w} × ${h} pixels, north up) of a residential property. The house being measured is the building nearest the centre of the image. A roofing and gutter contractor will measure from the points you give.
+
+Give every position as absolute pixel coordinates in this image, origin at the top left, placed as precisely as you can on the true roof edges.
+
+- roofs: the outline of that house's whole roof at the drip edge, as a polygon with corners in order. Include attached garages and porches under the same roof system. Give a detached garage or shed its own polygon only if it is clearly part of the same property and close to the house. Do not include neighbouring houses.
+- lines: every straight roof line of that roof, each as its two end points:
+  eave = a level outer roof edge where water runs off (gutter line);
+  rake = a sloped outer edge at a gable end;
+  ridge = a level peak where two planes meet;
+  hip = a sloping external line running from a ridge end down to an outside corner;
+  valley = a sloping internal line where two planes meet in a trough.
+  Every stretch of the outline should be covered by an eave or a rake line.
+
+Tree cover and shadows hide roof lines; leave out anything you cannot actually see. A missing line is easy for the user to add; a wrong one costs them time.`;
+
+export function toRoofItems(d: RoofDetection, scale: number, size: { w: number; h: number }): Item[] {
+  const fix = (p: Pt): Pt => ({ x: Math.min(size.w, Math.max(0, p.x * scale)), y: Math.min(size.h, Math.max(0, p.y * scale)) });
+  const items: Item[] = [];
+  for (const r of d.roofs) if (r.corners.length >= 3) items.push({ id: uid(), type: 'wall', shape: 'roof', cladding: 'none', widthFt: 0, heightFt: 0, areaSqFt: 0, pts: r.corners.map(fix), auto: true });
+  for (const l of d.lines) items.push({ id: uid(), type: 'line', kind: l.kind, lengthFt: 0, gutter: true, pts: [fix(l.a), fix(l.b)], auto: true });
+  return items;
+}
+
+export async function detectAerial(photo: Blob, ai: AiSettings): Promise<Item[]> {
+  const { out, scale, size } = await ask(photo, ROOF_PROMPT, RoofSchema, ai);
+  return toRoofItems(out, scale, size);
 }

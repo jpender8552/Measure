@@ -13,10 +13,10 @@ const TABS = ['Capture', 'Measure', 'Takeoff', 'Order', 'Report'] as const;
 type Tab = (typeof TABS)[number];
 
 function Editor({ p, id, update, close }: { p: Project; id: string; update: (p: Project) => void; close: () => void }) {
-  const elev = p.elevations.find((e) => e.id === id);
+  const elev = id === 'aerial' ? p.aerial : p.elevations.find((e) => e.id === id);
   const url = usePhotoUrl(elev?.photoId);
   if (!elev || !url) return null;
-  return <PhotoEditor elev={elev} url={url} onClose={close} onChange={(e: Elevation) => update({ ...p, elevations: p.elevations.map((x) => (x.id === e.id ? e : x)) })} />;
+  return <PhotoEditor elev={elev} url={url} onClose={close} onChange={(e: Elevation) => update(id === 'aerial' ? { ...p, aerial: { ...p.aerial!, ...e } } : { ...p, elevations: p.elevations.map((x) => (x.id === e.id ? e : x)) })} />;
 }
 
 export function App() {
@@ -57,6 +57,9 @@ export function App() {
 
   const p = projects.find((x) => x.id === openId);
   const update = (n: Project) => setProjects((ps) => ps.map((x) => (x.id === n.id ? n : x)));
+
+  // For work that finishes later (auto-measure, imagery): always applied to the job as it is then.
+  const mutate = (fn: (p: Project) => Project) => setProjects((ps) => ps.map((x) => (x.id === openId ? fn(x) : x)));
 
   if (!p) {
     return (
@@ -100,7 +103,7 @@ export function App() {
         <input className="title-in light" value={p.name} onChange={(e) => update({ ...p, name: e.target.value })} />
       </header>
       <main>
-        {tab === 'Capture' && <Capture p={p} update={update} openEditor={setEditing} />}
+        {tab === 'Capture' && <Capture p={p} update={update} mutate={mutate} openEditor={setEditing} />}
         {tab === 'Measure' && <Measure p={p} update={update} openEditor={setEditing} />}
         {tab === 'Takeoff' && <Takeoff p={p} update={update} />}
         {tab === 'Order' && <Order p={p} update={update} />}

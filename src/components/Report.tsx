@@ -3,8 +3,10 @@ import { LAP, SHAKE, SOFFIT, TRIM, WRAP, byId, PANEL } from '../lib/catalog';
 import { summarize } from '../lib/measure';
 import { buildReport, elevationDrawing, roofFacets } from '../lib/report';
 import { saveBrand, usePhotoUrls } from '../lib/store';
+import { IMAGERY_CREDIT } from '../lib/aerial';
+import { aerialRoof } from '../lib/measure';
 import { deckLines } from '../lib/takeoff';
-import { CLADDINGS, OPENINGS, type Brand, type Project, type Swatch } from '../lib/types';
+import { CLADDINGS, lineInfo, OPENINGS, ROOF_LINES, type Brand, type Project, type Swatch } from '../lib/types';
 import { DeckPlan, ElevationSvg, RoofPlan, type DesignSpec } from './ReportDrawings';
 import { usePriced } from './Takeoff';
 import { Card, Field, ftIn, money, n0, n1 } from './ui';
@@ -80,7 +82,7 @@ export function Report({ p, update, brand, setBrand }: { p: Project; update: (p:
   const [showBrand, setShowBrand] = useState(false);
   const [prices, setPrices] = useState(false);
   const elevs = p.elevations.filter((e) => e.include);
-  const photoIds = [...elevs.map((e) => e.photoId), ...p.extraPhotos.map((x) => x.photoId)].filter((x): x is string => !!x);
+  const photoIds = [...elevs.map((e) => e.photoId), ...p.extraPhotos.map((x) => x.photoId), p.aerial?.photoId].filter((x): x is string => !!x);
   const urls = usePhotoUrls(photoIds);
   const s = p.settings;
   const spec: DesignSpec = { design: p.design, lapExposureIn: byId(LAP, s.lapId).exposureIn, shakeExposureIn: byId(SHAKE, s.shakeId).exposureIn, trimIn: byId(TRIM, s.openingTrimId).widthIn, cornerIn: byId(TRIM, s.cornerTrimId).widthIn, fasciaIn: byId(TRIM, s.fasciaId).widthIn };
@@ -130,7 +132,8 @@ export function Report({ p, update, brand, setBrand }: { p: Project; update: (p:
 
   // ── Roof ──
   if (m.roof.areaSqFt > 0) {
-    const facets = roofFacets(p.roof);
+    const air = aerialRoof(p);
+    const facets = [...roofFacets(p.roof), ...(air.areaSqFt > 0 ? [{ label: 'Top-down', section: 'Aerial view', areaSqFt: air.areaSqFt, pitch: air.pitch }] : [])];
     const pitches = [...new Set(facets.map((x) => x.pitch))].sort((a, b) => a - b);
     pages.push({
       section: 'Roof',
@@ -144,6 +147,41 @@ export function Report({ p, update, brand, setBrand }: { p: Project; update: (p:
           <div>
             <div className="rp-plans">{p.roof.map((sec) => <RoofPlan key={sec.id} s={sec} />)}</div>
             <T head={['Facet', 'Section', 'Area', 'Pitch']} rows={facets.slice(0, 12).map((x) => [x.label, x.section, sf(x.areaSqFt), `${x.pitch}/12`])} />
+          </div>
+        </div>
+      ),
+    });
+  }
+
+  // ── Top-down view ──
+  if (p.aerial?.photoId && urls[p.aerial.photoId]) {
+    const a = p.aerial, air = aerialRoof(p), k = 1280 / 620;
+    pages.push({
+      section: 'Top-down view',
+      body: (
+        <div className="rp-cols">
+          <div>
+            <svg className="rp-aerial" viewBox="0 0 1280 1280">
+              <image href={urls[a.photoId!]} width={1280} height={1280} />
+              {a.items.map((it) => {
+                if (!it.pts) return null;
+                if (it.type === 'wall') return <polygon key={it.id} points={it.pts.map((q) => `${q.x},${q.y}`).join(' ')} fill="#facc15" fillOpacity={0.12} stroke="#facc15" strokeWidth={2 * k} />;
+                if (it.type !== 'line') return null;
+                const [q0, q1] = it.pts;
+                return (
+                  <g key={it.id}>
+                    <line x1={q0.x} y1={q0.y} x2={q1.x} y2={q1.y} stroke={lineInfo(it.kind).color} strokeWidth={3 * k} strokeLinecap="round" />
+                    <text x={(q0.x + q1.x) / 2} y={(q0.y + q1.y) / 2} fontSize={11 * k} textAnchor="middle" className="rp-aerial-t" strokeWidth={3 * k}>{Math.round(it.lengthFt)}'</text>
+                  </g>
+                );
+              })}
+            </svg>
+            <small className="rp-note">{IMAGERY_CREDIT}. North is up. Lengths on the image are flat (plan) distances.</small>
+          </div>
+          <div>
+            <T head={['From above', 'Total']} rows={[['Roof footprint (flat)', sf(air.planSqFt)], ['Footprint perimeter', f(air.perimeterFt)], ['Pitch used', `${air.pitch} / 12`], ['Roof area on the slope', sf(air.areaSqFt)], ['Squares', n1(air.areaSqFt / 100)]]} />
+            <T head={['Roof lines (on the slope)', 'Qty', 'Length']} rows={ROOF_LINES.map((l) => { const list = a.items.filter((i) => i.type === 'line' && i.kind === l.id); const key = (l.id + 'Ft') as 'eaveFt' | 'rakeFt' | 'ridgeFt' | 'hipFt' | 'valleyFt'; return [l.name, list.length || '—', list.length ? f(air[key]) : '—']; })} />
+            <div className="rp-legend">{ROOF_LINES.map((l) => <span key={l.id}><i style={{ background: l.color }} />{l.name}</span>)}</div>
           </div>
         </div>
       ),
