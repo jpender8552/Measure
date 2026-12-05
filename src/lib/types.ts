@@ -35,6 +35,8 @@ interface BaseItem {
   pts?: Pt[];
   /** True once someone typed numbers by hand; photo re-measurement then leaves it alone. */
   manual?: boolean;
+  /** Placed by auto-detect and not yet checked by a person. */
+  auto?: boolean;
 }
 export interface WallItem extends BaseItem {
   type: 'wall';

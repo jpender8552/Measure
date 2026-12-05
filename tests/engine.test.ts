@@ -133,3 +133,33 @@ describe('report model', () => {
     expect(d.box).toEqual({ x: 0, y: 0, w: 480, h: 108 });
   });
 });
+
+import { sendSize, toItems } from '../src/lib/detect';
+import { remeasure as rm } from '../src/lib/measure';
+
+describe('auto-detect', () => {
+  it('sizes photos the way the model sees them', () => {
+    expect(sendSize(1000, 800)).toEqual({ w: 1000, h: 800 });
+    expect(sendSize(1920, 1080, 1568, 1568)).toEqual({ w: 1456, h: 819 });
+    expect(sendSize(1075, 1520, 1568, 1568)).toEqual({ w: 924, h: 1307 });
+    const s = sendSize(2400, 1800);
+    expect(Math.ceil(s.w / 28) * Math.ceil(s.h / 28)).toBeLessThanOrEqual(4784);
+  });
+
+  it('turns a detection into measured, reviewable shapes', () => {
+    // Sent image is half the photo's size; the wall is drawn 10 px per foot in photo pixels.
+    const found = toItems({
+      reference: { kind: 'garage_double', corners: [{ x: 130, y: 100 }, { x: 50, y: 100 }, { x: 50, y: 65 }, { x: 130, y: 65 }] },
+      walls: [{ shape: 'wall', cladding: 'lap', corners: [{ x: 0, y: 55 }, { x: 200, y: 55 }, { x: 200, y: 100 }, { x: 0, y: 100 }] }],
+      openings: [{ kind: 'window', corners: [{ x: 160, y: 85 }, { x: 160, y: 65 }, { x: 185, y: 65 }, { x: 185, y: 85 }] }],
+      lines: [{ kind: 'eave', a: { x: 0, y: 55 }, b: { x: 200, y: 55 } }],
+    }, 2, { w: 400, h: 200 });
+    expect(found.items.every((i) => i.auto)).toBe(true);
+    expect(found.reference!.pts[0]).toEqual({ x: 100, y: 130 }); // ordered TL first, scaled to photo pixels
+    const e = rm({ id: 'e', name: 'Front', include: true, items: found.items, calibration: { type: 'quad', pts: found.reference!.pts, widthIn: 192, heightIn: 84, label: '' } });
+    const [wall, win, eave] = e.items as any[];
+    expect(wall.areaSqFt).toBeCloseTo(40 * 9, 0);
+    expect([win.widthIn, win.heightIn]).toEqual([60, 48]);
+    expect(eave.lengthFt).toBeCloseTo(40, 1);
+  });
+});

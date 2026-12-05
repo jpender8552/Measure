@@ -48,3 +48,24 @@ Jobs and photos are stored on the device; nothing is uploaded.
 - `src/components/` – Capture, Measure, photo editor, Takeoff, Order screens
 
 Catalog sizes are nominal manufacturer dimensions; verify against current price sheets before ordering.
+
+## Auto-detect (AI) vs. manual tracing
+
+In the photo editor, **✦ Auto-detect** sends the elevation photo to Claude, which marks the walls, gables,
+windows, doors, eaves, rakes and corners. They appear as dashed shapes to review: tap one to drag its corners,
+change its type, or delete it, then **Keep all**. Manual tracing works exactly as before and is the way to
+correct or add anything the detection missed.
+
+- The AI only finds *where* things are. Every dimension still comes from the scale reference, the same as a
+  hand-traced shape. If no scale is set, it proposes a door as the reference and asks you to confirm its real size.
+- Check window and door sizes before ordering: a corner placed a few pixels off is a fraction of an inch to
+  an inch or more, depending on how far away the photo was taken.
+- It needs an Anthropic API key (entered once per device, stored only there), or the address of a relay server
+  that holds the key so phones do not have to. Photos go to Anthropic's API only when the button is pressed.
+- Code: `src/lib/detect.ts`. Runs on iPhone and Android alike.
+
+## Phones
+
+Works as an installable web app on both iPhone (Safari → Share → Add to Home Screen) and Android
+(Chrome → Install app). Branding (logo, black/gold palette, Nunito Sans) follows the 2026 GS Exterior Experts
+brand guidelines and can be changed under Report → Company branding.
