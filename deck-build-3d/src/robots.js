@@ -8,53 +8,60 @@ const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 4, 12);
 const drones = [0, 1, 2, 3].map(i => { const g = grp(crew); part(g, new RoundedBoxGeometry(1.5, .5, 2, 3, .2), M.white); part(g, new RoundedBoxGeometry(1.1, .3, 1.2, 2, .1), M.joint, 0, -.3, 0); part(g, boxG, eye, 0, .02, 1.02, [.8, .08, .05]);
   g.rot = []; for (const a of [-1, 1]) for (const b of [-1, 1]) { const arm = part(g, boxG, M.joint, a * .95, .1, b * 1.0, [1.7, .13, .16]); arm.rotation.y = -a * b * .75; part(g, cylG, M.gold, a * 1.6, .22, b * 1.6, [.3, .35, .3]); const r = part(g, boxG, M.joint, a * 1.6, .43, b * 1.6, [2, .03, .16]); g.rot.push(r);
     const ring = part(g, new THREE.TorusGeometry(1.08, .055, 6, 26).rotateX(PI / 2), M.white, a * 1.6, .36, b * 1.6); ring.castShadow = false; }
-  g.cable = part(g, cylG, M.joint, 0, -1.5, 0, [.05, 2.4, .05]); g.cur = new THREE.Vector3(30 + i * 5, 14 + i, 30); g.position.copy(g.cur); return g; });
+  g.cable = part(g, cylG, M.joint, 0, -1.5, 0, [.05, 2.4, .05]); g.cur = new THREE.Vector3(62 + i * 4, 16 + i, 32); g.position.copy(g.cur); return g; });
 function updateDrones(step, lt, dt, now) {
   drones.forEach((g, d) => { const jobs = DRONES[step]?.[d] || []; let tgt = null, busy = false;
     for (let i = 0; i < jobs.length; i++) { const j = jobs[i]; if (lt >= j.t0 && lt <= j.t1) { const b = BATCH.find(b => b.items.includes(j)), m = b.pose(j, lt); if (m !== ZERO) { tgt = new THREE.Vector3().setFromMatrixPosition(m); if (j.at) tgt.add(_p.set(j.at[0] - j.p[0], 0, j.at[2] - j.p[2])); tgt.y += 3.1 + b.layer * EX; busy = true; } break; }
-      if (lt > j.t1 && jobs[i + 1] && lt < jobs[i + 1].t0) { const u = sm((lt - j.t1) / (jobs[i + 1].t0 - j.t1)); const a = j.at || j.p; tgt = new THREE.Vector3(lerp(a[0], STAGE[0], u), lerp(a[1] + 3.5, 11, u), lerp(a[2], STAGE[2], u)); break; } }
-    if (!tgt) { const a = now * .22 + d * PI / 2; tgt = step >= FIN ? new THREE.Vector3(Math.cos(a) * 46, 34 + d * 1.5 + Math.sin(now + d), 14 + Math.sin(a) * 26) : new THREE.Vector3(43 + (d % 2) * 7, 11 + d * 1.6 + Math.sin(now * 1.3 + d) * .5, 25 + (d >> 1) * 7); }
-    const v = tgt.clone().sub(g.cur), k = v.length() > 50 ? 1 : 1 - Math.exp(-dt * (busy ? 14 : 5)); g.cur.addScaledVector(v, k); g.position.copy(g.cur);
+      if (lt > j.t1 && jobs[i + 1] && lt < jobs[i + 1].t0) { const u = sm((lt - j.t1) / (jobs[i + 1].t0 - j.t1)); const a = j.at || j.p; tgt = new THREE.Vector3(lerp(a[0], STAGE[0], u), lerp(a[1] + 3.5, 14, u), lerp(a[2], STAGE[2], u)); break; } }
+    if (!tgt) { const a = now * .22 + d * PI / 2; tgt = step >= FIN ? new THREE.Vector3(Math.cos(a) * 66, 42 + d * 1.5 + Math.sin(now + d), 14 + Math.sin(a) * 30) : new THREE.Vector3(62 + (d % 2) * 8, 15 + d * 1.6 + Math.sin(now * 1.3 + d) * .5, 27 + (d >> 1) * 8); }
+    const v = tgt.clone().sub(g.cur), k = v.length() > 75 ? 1 : 1 - Math.exp(-dt * (busy ? 14 : 5)); g.cur.addScaledVector(v, k); g.position.copy(g.cur);
     g.rotation.z = lerp(g.rotation.z, clamp(-v.x * .05, -.35, .35), .15); g.rotation.x = lerp(g.rotation.x, clamp(v.z * .05, -.35, .35), .15); g.cable.visible = busy; g.rot.forEach((r, i) => r.rotation.y = now * 40 * (i % 2 ? 1 : -1)); }); }
 
-/* crawler arm: 2-link IK, reaches 21 ft */
-const crawlers = [-1, 1].map(sd => { const g = grp(crew), L = 10.5; g.scale.setScalar(1);
+/* crawler arm: 2-link IK, reaches about 31 ft at CS scale */
+const CS = 1.5;
+const crawlers = [-1, 1].map(sd => { const g = grp(crew), L = 10.5; g.scale.setScalar(CS);
   for (const a of [-1, 1]) { part(g, new RoundedBoxGeometry(1.1, 1.3, 5.6, 3, .5), M.joint, a * 1.9, .66, 0); for (let i = 0; i < 4; i++) part(g, new THREE.CylinderGeometry(.38, .38, .12, 14).rotateZ(PI / 2), M.gold, a * 2.48, .62, -1.8 + i * 1.2); }
   part(g, new RoundedBoxGeometry(3, .9, 4.2, 3, .25), M.white, 0, 1.5, 0); const t = grp(g, 0, 2, 0); part(t, new THREE.CylinderGeometry(1.25, 1.45, .7, 24), M.joint, 0, .2, 0); part(t, new RoundedBoxGeometry(2, 1.6, 2.1, 3, .4), M.white, 0, 1.1, -.4); part(t, boxG, eye, 0, 1.35, .67, [1.2, .1, .05]); for (const a of [-1, 1]) { const d = part(t, new THREE.PlaneGeometry(1.5, .56), M.mat, a * 1.005, 1.1, -.4); d.rotation.y = a * PI / 2; d.castShadow = false; }
   const sh = grp(t, 0, 1.4, 0), jt = (p, r, z) => { part(p, new THREE.CylinderGeometry(r, r, 1.5, 20).rotateZ(PI / 2), M.gold, 0, 0, z); part(p, new THREE.CylinderGeometry(r * .6, r * .6, 1.62, 20).rotateZ(PI / 2), M.joint, 0, 0, z); };
   jt(sh, .72, 0); part(sh, new RoundedBoxGeometry(.74, .74, L - .6, 3, .3), M.white, 0, 0, L / 2); part(sh, boxG, M.joint, 0, .36, L / 2, [.3, .12, L - 3]); part(sh, cylG, M.steel, 0, -.62, L * .32, [.26, L * .5, .26]).rotation.x = PI / 2;
   const el = grp(sh, 0, 0, L); jt(el, .58, 0); part(el, new RoundedBoxGeometry(.54, .54, L - 1.4, 3, .25), M.white, 0, 0, L / 2 - .3); part(el, boxG, M.gold, .275, 0, L / 2, [.03, .16, L - 4]); part(el, boxG, M.gold, -.275, 0, L / 2, [.03, .16, L - 4]); const w = grp(el, 0, 0, L - 1); jt(w, .38, 0); part(w, new THREE.ConeGeometry(.26, 1, 14).rotateX(PI / 2), M.joint, 0, 0, .7);
   const tip = part(w, new THREE.SphereGeometry(.12, 10, 8), eye, 0, 0, 1.2);
-  return { g, t, sh, el, w, tip, sd, L, pos: new THREE.Vector3(sd * 36, 0, 15), aim: new THREE.Vector3(sd * 27, 8, 20) }; });
+  return { g, t, sh, el, w, tip, sd, L, pos: new THREE.Vector3(sd * 60, 0, 15), aim: new THREE.Vector3(sd * 47, 13, 20) }; });
 const lastEvent = (step, lt, ok) => { const E = EVENTS[step] || []; let r = null; for (const e of E) { if (e.t > lt + .5) break; if (!ok || ok(e)) r = e; } return r; };
-const CRAWL = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]);
+const CRAWL = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14]);
 function updateCrawlers(step, lt, dt) {
-  for (const c of crawlers) { const e = lastEvent(step, lt, e => Math.sign(e.p[0] || 1) === c.sd && Math.abs(e.p[0]) > 13), z = CRAWL.has(step); let to, aim;
-    if (z && e && lt > .5) { to = new THREE.Vector3(c.sd * 35.4, 0, clamp(e.p[2], 4, 19)); aim = new THREE.Vector3(e.p[0], e.p[1] + .25, e.p[2]); } else { to = new THREE.Vector3(c.sd * (step >= LIT ? 44 : 36), 0, step >= LIT ? 14 : 15); aim = new THREE.Vector3(to.x - c.sd * 9, 8 + Math.sin(lt * .8 + c.sd) * 1.2, to.z + 6); }
+  for (const c of crawlers) { const e = lastEvent(step, lt, e => Math.sign(e.p[0] || 1) === c.sd && Math.abs(e.p[0]) > 32), z = CRAWL.has(step); let to, aim;
+    if (z && e && lt > .5) { to = new THREE.Vector3(c.sd * 60, 0, clamp(e.p[2], -18, 22)); aim = new THREE.Vector3(e.p[0], e.p[1] + .25, e.p[2]); } else { to = new THREE.Vector3(c.sd * (step >= LIT ? 68 : 60), 0, 15); aim = new THREE.Vector3(to.x - c.sd * 13, 13 + Math.sin(lt * .8 + c.sd) * 1.2, to.z + 6); }
     c.pos.lerp(to, 1 - Math.exp(-dt * 1.6)); c.aim.lerp(aim, 1 - Math.exp(-dt * 5)); c.g.position.copy(c.pos);
-    const dx = c.aim.x - c.pos.x, dz = c.aim.z - c.pos.z, r = Math.hypot(dx, dz), h = c.aim.y + 1.1 - 3.4, d = clamp(Math.hypot(r, h), 4, c.L * 2 - 1.2); c.t.rotation.y = Math.atan2(dx, dz);
+    const dx = (c.aim.x - c.pos.x) / CS, dz = (c.aim.z - c.pos.z) / CS, r = Math.hypot(dx, dz), h = c.aim.y / CS + 1.1 - 3.4, d = clamp(Math.hypot(r, h), 4, c.L * 2 - 1.2); c.t.rotation.y = Math.atan2(dx, dz);
     const L2 = c.L - 1, a = Math.acos(clamp((c.L * c.L + d * d - L2 * L2) / (2 * c.L * d), -1, 1)), b = Math.acos(clamp((c.L * c.L + L2 * L2 - d * d) / (2 * c.L * L2), -1, 1)), el = Math.atan2(h, r); c.sh.rotation.x = -(el + a); c.el.rotation.x = PI - b; c.w.rotation.x = clamp(PI / 2 - (-(el + a) + PI - b), -1.2, 1.7); } }
 
 /* humanoids */
 const bots = [0, 1, 2].map(i => { const g = grp(crew), body = grp(g, 0, 2.95, 0); part(body, new RoundedBoxGeometry(.95, .5, .6, 3, .2), M.joint, 0, 0, 0); const tor = grp(body, 0, .25, 0); part(tor, new RoundedBoxGeometry(1.25, 1.35, .72, 4, .28), M.white, 0, .78, 0); part(tor, new RoundedBoxGeometry(.8, .5, .6, 3, .15), M.joint, 0, .1, 0); { const d = part(tor, new THREE.PlaneGeometry(.72, .27), M.mat, 0, .98, .366); d.castShadow = false; const e = part(tor, new THREE.PlaneGeometry(.7, .26), M.brand, 0, .92, -.656); e.rotation.y = PI; e.castShadow = false; } part(tor, new RoundedBoxGeometry(.8, .95, .4, 3, .12), M.joint, 0, .85, -.45);
   const head = grp(tor, 0, 1.62, 0); part(head, cap(.27, .2), M.white, 0, .3, 0); part(head, new RoundedBoxGeometry(.46, .3, .2, 3, .09), M.blackM, 0, .32, .19); part(head, boxG, eye, 0, .33, .295, [.34, .045, .02]);
   const limb = (p, x, y, r, a, b, foot) => { const u = grp(p, x, y, 0); part(u, new THREE.SphereGeometry(r * 1.3, 14, 10), M.joint); part(u, cap(r, a - r * 2), M.white, 0, -a / 2, 0); const l = grp(u, 0, -a, 0); part(l, new THREE.SphereGeometry(r * 1.05, 12, 8), M.joint); part(l, cap(r * .82, b - r * 1.7), foot ? M.white : M.joint, 0, -b / 2, 0); if (foot) part(l, new RoundedBoxGeometry(.36, .2, .78, 3, .08), M.joint, 0, -b + .02, .14); else part(l, new THREE.SphereGeometry(.13, 10, 8), M.white, 0, -b, 0); return [u, l]; };
-  const o = { g, body, tor, head, aL: limb(tor, -.78, 1.25, .15, .92, .9), aR: limb(tor, .78, 1.25, .15, .92, .9), lL: limb(body, -.28, -.1, .2, 1.36, 1.38, 1), lR: limb(body, .28, -.1, .2, 1.36, 1.38, 1), pos: new THREE.Vector3(38 + i * 2.6, 0, 36), ph: i, face: 0, i };
+  const o = { g, body, tor, head, aL: limb(tor, -.78, 1.25, .15, .92, .9), aR: limb(tor, .78, 1.25, .15, .92, .9), lL: limb(body, -.28, -.1, .2, 1.36, 1.38, 1), lR: limb(body, .28, -.1, .2, 1.36, 1.38, 1), pos: new THREE.Vector3(58 + i * 2.6, 0, 42), ph: i, face: 0, i };
   part(o.aR[1], cylG, M.gold, 0, -1.05, .16, [.16, .5, .16]).rotation.x = PI / 2; o.jet = part(g, new THREE.ConeGeometry(.3, 1.6, 10).rotateX(PI).translate(0, -.7, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.3, .4), transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); return o; });
-function botGoal(step, lt, i) {
-  if (step === 0) return lt < 8.5 ? [36 + i * 3, 0, 40 + i, 2.3, 'look'] : [-18 + i * 18, 0, 35, PI, 'point'];
-  if (step >= FIN) return [-8 + i * 8, 0, 37, 0, 'party'];
-  if (step === LIT) return lt < 8 ? [[-19, 6, 18.4, PI, 'up'], [13, 6, 20.6, 0, 'work'], [8, 0, 33, PI, 'point']][i] : [-8 + i * 8, 0, 37, PI, 'look'];
-  const e = lastEvent(step, lt, e => ((e.i ??= EVENTS[step].indexOf(e)) % 3) === i); if (!e) return [-12 + i * 12, 0, 35, PI, 'look']; const [x, y, z] = e.p;
+const onDeck = (x, z) => { x = clamp(x, -50, 50); z = clamp(z, -22, 21.8); if (z < 1.6 && Math.abs(x) < 38) { if (Math.abs(x) < 35) z = 1.6; else x = Math.sign(x) * 38; } return [x, z]; };
+function botGoal(step, lt, i) { const H = D.H;
+  if (step === 0) return lt < 8.5 ? [58 + i * 3, 0, 46 + i, 2.3, 'look'] : [-26 + i * 26, 0, 40, PI, 'point'];
+  if (step >= FIN) return [-9 + i * 9, 0, 45, 0, 'party'];
+  if (step === LIT) return lt < 8 ? [[-19, H, 18.4, PI, 'up'], [13, H, 21.2, 0, 'work'], [8, 0, 44, PI, 'point']][i] : [-9 + i * 9, 0, 45, PI, 'look'];
+  const e = lastEvent(step, lt, e => ((e.i ??= EVENTS[step].indexOf(e)) % 3) === i); if (!e) return [-16 + i * 16, 0, 42, PI, 'look']; const [x, y, z] = e.p, sx = Math.sign(x || 1), wing = Math.abs(x) > 36.4 && z < 0;
   switch (step) {
-    case 1: return [x, 0, z + 1.7, PI, 'kneel']; case 2: return [clamp(x, -29, 29) + (i - 1) * .4, 0, 2.3, PI, 'up']; case 3: return [x + 1.1, 0, z + 1.9, PI + .3, 'up'];
-    case 4: case 5: return [clamp(x, -29, 29), 0, 24.4 + (i % 2), PI, 'up']; case 6: { const s = i === 1 ? -1 : 1; return i === 2 ? [2, 0, 36, PI, 'point'] : [s * 7.6, 0, clamp(z, 23.5, 31), -s * PI / 2, 'work']; }
-    case 7: { const zz = clamp(Math.min(z, 20.5) - 2, .9, 19); return [clamp(clamp(x, -28, 28) + (i - 1) * 2.6, -28.6, 28.6), 6, clamp(zz + (i === 1 ? -1.6 : 0), .9, 19), 0, 'kneel']; }
-    case 8: return z > 23 ? [(i - 1) * 7.6 || 7.8, 0, clamp(z, 23.5, 32), i === 0 ? PI / 2 : -PI / 2, 'work'] : [clamp(x, -29, 29) + (Math.abs(x) > 29 ? Math.sign(x) * 3 : 0), 0, Math.abs(x) > 29 ? z : 24.6, Math.abs(x) > 29 ? -Math.sign(x) * PI / 2 : PI, 'up'];
-    case 9: if (z > 22.6) return [(i === 0 ? -1 : 1) * 7.7, 0, clamp(z, 23.5, 32), (i === 0 ? 1 : -1) * PI / 2, 'up']; return [clamp(x, -27.6, 27.6) * (Math.abs(x) < 7 ? 1.2 : 1), 6, clamp(z, 1, 19.6), z > 19 ? 0 : Math.sign(x) * PI / 2, 'work'];
-    case 10: return [[-26.6, 6, 17.4, 0, 'up'], [-12.4, 6, 17, 0, 'up'], [-19.4, 6, 8, PI, 'up']][i];
-    case 11: return [[12.6, 6, 17.6, 0, 'up'], [26.4, 6, 17.2, 0, 'up'], [19.5, 6, 9.4, PI, 'up']][i];
-    case 12: return lt < 5 ? [[-20, 6, 18.6, 0, 'up'], [20, 6, 18.6, 0, 'up'], [2, 6, 12, 0, 'point']][i] : [[-15, 6, 15, -PI / 2, 'up'], [15, 6, 17, PI / 2, 'up'], [0, 0, 36, PI, 'point']][i]; } }
+    case 1: return [x, 0, z + 2.2, PI, 'kneel'];
+    case 2: return Math.abs(x) > 36.2 ? [sx * 38.8, 0, z + (i - 1) * .8, -sx * PI / 2, 'up'] : [clamp(x, -35, 35) + (i - 1) * .6, 0, 2.6, PI, 'up'];
+    case 3: return [x + 1.4, 0, z + 2.2, PI + .3, 'up'];
+    case 4: case 5: return wing ? [sx * 54.6, 0, z, -sx * PI / 2, 'up'] : [clamp(x, -51, 51), 0, 25.6 + (i % 2), PI, 'up'];
+    case 6: return i === 2 ? [2, 0, 45, PI, 'point'] : [(i === 1 ? -1 : 1) * 11.6, 0, clamp(z, 24.6, 38), -(i === 1 ? -1 : 1) * PI / 2, 'work'];
+    case 7: { const [a, c] = onDeck(x + (i - 1) * 2.8, wing ? z + 2 : Math.min(z, 21) - 2 - (i === 1 ? 1.6 : 0)); return [a, H, c, wing ? PI : 0, 'kneel']; }
+    case 8: return z > 24.6 ? [(i === 0 ? -1 : 1) * 11.8, 0, clamp(z, 24.6, 38), (i === 0 ? 1 : -1) * PI / 2, 'work'] : Math.abs(x) > 52 || wing ? [sx * 54.8, 0, z, -sx * PI / 2, 'up'] : [clamp(x, -51, 51), 0, 26, PI, 'up'];
+    case 9: { if (z > 24.4) return [(i === 0 ? -1 : 1) * 11.6, 0, clamp(z, 25, 38), (i === 0 ? 1 : -1) * PI / 2, 'up']; const [a, c] = onDeck(Math.abs(x) > 50 ? sx * 49.8 : x, clamp(z, -21.4, 21.4)); return [a, H, c, z > 21 ? 0 : z < -21 ? PI : sx * PI / 2, 'work']; }
+    case 10: return [[-28.4, H, 18.6, 0, 'up'], [-13, H, 18.4, 0, 'up'], [-20.7, H, 8, PI, 'up']][i];
+    case 11: return [[13, H, 18.6, 0, 'up'], [28.6, H, 18.4, 0, 'up'], [20.7, H, 9.4, PI, 'up']][i];
+    case 12: return lt < 5 ? [[-20.7, H, 20, 0, 'up'], [20.7, H, 20, 0, 'up'], [2, H, 12, 0, 'point']][i] : [[-26.4, H, 5.6, -PI / 2, 'up'], [15.5, H, 17, PI / 2, 'up'], [0, 0, 44, PI, 'point']][i];
+    case 13: return [[-25.6, H, 6.6, -PI / 2, 'work'], [-44.6, H, 14.9, 0, 'work'], [-37.6, H, 20.6, PI, 'work']][i];
+    case 14: return [[-38, H, -8, -PI / 2, 'work'], [-37.6, H, -13.6, -PI / 2, 'work'], [40.6, H, 18.6, PI, lt < 14 ? 'point' : 'work']][i]; } }
 function updateBots(step, lt, dt, now) {
   for (const b of bots) { const [x, y, z, f, pose] = botGoal(step, lt, b.i), dx = x - b.pos.x, dz = z - b.pos.z, d = Math.hypot(dx, dz), v = Math.min(d, (d > 9 ? 22 : 8.5) * dt), dy = y - b.pos.y;
     if (Math.abs(dy) > .05 && d > 4 && y > 1) { b.pos.y += Math.sign(dy) * Math.min(Math.abs(dy), 9 * dt); } else b.pos.y += Math.sign(dy) * Math.min(Math.abs(dy), 9 * dt);
@@ -67,7 +74,7 @@ function updateBots(step, lt, dt, now) {
     b.aL[0].rotation.z = -P.zz; b.aR[0].rotation.z = P.zz; b.tor.rotation.x = lerp(b.tor.rotation.x, P.tor * k + .12 * w, .2); b.head.rotation.x = lerp(b.head.rotation.x, P.head, .2); b.body.position.y = lerp(b.body.position.y, 2.95 - P.drop * k - .1 * w + Math.abs(s) * .1 * w, .25); } }
 
 /* booster */
-const BO = grp(scene, 66, 0, 16); const pad = part(scene, new THREE.CylinderGeometry(9, 9.4, .3, 48), M.conc, 66, .08, 16); pad.castShadow = false; pad.receiveShadow = true;
+const BO = grp(scene, 92, 0, 16); const pad = part(scene, new THREE.CylinderGeometry(9, 9.4, .3, 48), M.conc, 92, .08, 16); pad.castShadow = false; pad.receiveShadow = true;
 { const ring = part(pad, new THREE.RingGeometry(6.6, 7, 48).rotateX(-PI / 2), std({ color: GOLD, roughness: .6 }), 0, .17, 0); ring.castShadow = false; }
 const hull = canvasTex(1024, 1024, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); g.fillStyle = '#c9ced3'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 46) { g.fillStyle = 'rgba(40,46,54,.32)'; g.fillRect(0, y, w, 2); g.fillStyle = `rgba(${rand() > .5 ? 255 : 90},255,255,.06)`; g.fillRect(0, y, w, 46); } g.fillStyle = '#121317'; g.fillRect(0, h * .84, w, h * .16); g.fillStyle = '#d49e1b'; g.fillRect(0, h * .825, w, h * .015); g.fillStyle = '#121317'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const x of [.25, .75]) { g.save(); g.translate(w * x, h * .4); g.rotate(-PI / 2); g.scale(.62, 1.05); g.font = '900 250px "Nunito Sans",Arial,sans-serif'; g.fillText('GSX', 0, 0); g.restore(); } });
 const hm = std({ map: hull, metalness: .72, roughness: .33 }); part(BO, new THREE.CylinderGeometry(4, 4, 36, 40, 1, true), hm, 0, 22.5, 0); part(BO, new THREE.LatheGeometry([[4, 0], [3.9, 2], [3.4, 5], [2.4, 8], [1, 10.3], [0, 11]].map(a => new THREE.Vector2(...a)), 36), M.steel, 0, 40.5, 0); part(BO, new THREE.CylinderGeometry(4, 3.6, 1.6, 36), M.joint, 0, 3.8, 0);
@@ -78,13 +85,13 @@ const plume = part(BO, new THREE.ConeGeometry(2.7, 24, 24, 1, true).rotateX(PI).
 const plumeL = new THREE.PointLight(0xffa04a, 0, 120, 1.4); plumeL.position.set(0, 1, 0); BO.add(plumeL);
 const NS = 260, smG = new THREE.BufferGeometry(), smP = new Float32Array(NS * 3), smA = new Float32Array(NS * 2), smS = Array.from({ length: NS }, () => [rand(), rand(), rand(), rand()]); smG.setAttribute('position', new THREE.BufferAttribute(smP, 3)); smG.setAttribute('a', new THREE.BufferAttribute(smA, 2));
 const smoke = new THREE.Points(smG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 }, c: { value: new THREE.Color() } }, vertexShader: 'attribute vec2 a; varying float o; uniform float px; void main(){ o=a.y; vec4 m=modelViewMatrix*vec4(position,1.); gl_PointSize=a.x*px/-m.z; gl_Position=projectionMatrix*m; }', fragmentShader: 'varying float o; uniform vec3 c; void main(){ float r=length(gl_PointCoord-.5)*2.; float s=smoothstep(1.,.1,r); gl_FragColor=vec4(c*(1.05-.25*gl_PointCoord.y),s*o); }' })); smoke.frustumCulled = false; scene.add(smoke);
-const crates = grp(scene); { const it = [[43, 24, 11, 1.6, 3.4, M.galv, 5], [43, 29.6, 14, 1.5, 3.4, M.field.clone(), 8], [53, 33, 5, 1.8, 4, M.black, 10], [43, 35, 9, 1.8, 4, M.fir, 11]]; for (const [x, z, w, h, d, m, u] of it) { const g = grp(crates, x, 0, z); part(g, boxG, M.pt, 0, .15, 0, [w * .9, .3, d]); const n = 6; for (let r = 0; r < n; r++) for (let q = 0; q < 5; q++) part(g, boxG, m.map && u === 8 ? std({ color: 0x9a7d5d, roughness: .7 }) : m, 0, .36 + (r + .5) * h / n, (q - 2) * d / 5, [w, h / n * .86, d / 5 * .9]); g.u = u; } }
+const crates = grp(scene); { const it = [[64, 25, 14, 2.2, 4, M.galv, 5], [64, 31.6, 16, 2.2, 4, M.field.clone(), 8], [77, 39, 7, 2, 4, M.black, 10], [64, 38, 14, 2, 4, M.firP, 3]]; for (const [x, z, w, h, d, m, u] of it) { const g = grp(crates, x, 0, z); part(g, boxG, M.pt, 0, .15, 0, [w * .9, .3, d]); const n = 6; for (let r = 0; r < n; r++) for (let q = 0; q < 5; q++) part(g, boxG, m.map && u === 8 ? std({ color: 0x9a7d5d, roughness: .7 }) : m, 0, .36 + (r + .5) * h / n, (q - 2) * d / 5, [w, h / n * .86, d / 5 * .9]); g.u = u; } }
 function updateBooster(step, lt, now) {
   let y = 0, fire = 0, age = -1, leg = 1; const TD = 6.2;
   if (step === 0) { const u = clamp(lt / TD); y = 380 * Math.pow(1 - u, 2.2); fire = lt < TD ? 1 : clamp(1 - (lt - TD) * 3); leg = sm((lt - 3.2) / 1.8); age = lt - TD + 1.6; } else if (step >= FIN) { const u = lt - 14; if (u > 0) { fire = 1; y = 2.7 * Math.max(0, u - 1) ** 2.35; age = u; leg = 1 - sm((u - 3) / 2); } }
   BO.position.y = y + .2; BO.visible = y < 900; plume.visible = fire > .01; plume.scale.set(1, fire * (.9 + .12 * Math.sin(now * 70)) * clamp(.35 + y / 30, .35, 1), 1); plume.material.uniforms.t.value = now; plumeL.intensity = fire * 900 * clamp(1.3 - y / 120);
   legs.forEach(l => l.rotation.x = lerp(PI * .985, .62 * -1 + .02, leg)); legs.forEach(l => l.rotation.x = lerp(-PI * .985, -.62, leg));
-  smoke.visible = age > 0 && age < 9; if (smoke.visible) { for (let i = 0; i < NS; i++) { const s = smS[i], b = s[0] * 2.6, a = age - b; if (a <= 0) { smA[i * 2 + 1] = 0; continue; } const r = 3 + 26 * (1 - Math.exp(-a * (.5 + s[1]))), th = s[2] * 2 * PI; smP[i * 3] = 66 + Math.cos(th) * r; smP[i * 3 + 1] = .6 + a * (.6 + s[3] * 2) + s[3] * 2; smP[i * 3 + 2] = 16 + Math.sin(th) * r; smA[i * 2] = 5 + a * 5; smA[i * 2 + 1] = .34 * clamp(a * 3) * clamp(1 - a / 5.5); } smG.attributes.position.needsUpdate = smG.attributes.a.needsUpdate = true; smoke.material.uniforms.c.value.setScalar(lerp(.92, .25, nightK)); }
+  smoke.visible = age > 0 && age < 9; if (smoke.visible) { for (let i = 0; i < NS; i++) { const s = smS[i], b = s[0] * 2.6, a = age - b; if (a <= 0) { smA[i * 2 + 1] = 0; continue; } const r = 3 + 26 * (1 - Math.exp(-a * (.5 + s[1]))), th = s[2] * 2 * PI; smP[i * 3] = 92 + Math.cos(th) * r; smP[i * 3 + 1] = .6 + a * (.6 + s[3] * 2) + s[3] * 2; smP[i * 3 + 2] = 16 + Math.sin(th) * r; smA[i * 2] = 5 + a * 5; smA[i * 2 + 1] = .34 * clamp(a * 3) * clamp(1 - a / 5.5); } smG.attributes.position.needsUpdate = smG.attributes.a.needsUpdate = true; smoke.material.uniforms.c.value.setScalar(lerp(.92, .25, nightK)); }
   crates.visible = step > 0 || lt > 7.4; crates.children.forEach((g, i) => { const k = step === 0 ? sm((lt - 7.6 - i * .35) / .9) : step >= g.u ? 0 : 1; g.scale.setScalar(k || .0001); g.visible = k > .01; g.position.y = (1 - k) * 14; }); }
 
 /* landing sparks */
@@ -98,7 +105,7 @@ function updateShow(step, lt, now) { const s = show; s.o.visible = step >= FIN &
 
 /* layout: string lines, stakes, pier marks */
 const layout = grp(scene); { const s = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.4, .3) }), seg = (a, b) => { const v = new THREE.Vector3(b[0] - a[0], 0, b[1] - a[1]), m = new THREE.Mesh(boxG, s); m.position.set((a[0] + b[0]) / 2, .7, (a[1] + b[1]) / 2); m.scale.set(.05, .05, v.length()); m.rotation.y = Math.atan2(v.x, v.z); m.userData.L = v.length(); layout.add(m); return m; };
-  seg([-30, .2], [-30, 22]); seg([-30, 22], [30, 22]); seg([30, 22], [30, .2]); for (const z of BZ) seg([-30, z], [30, z]); seg([-30, .2], [30, 22]); seg([30, .2], [-30, 22]); layout.lines = [...layout.children];
-  layout.marks = piers.map(([x, z]) => { const r = new THREE.Mesh(new THREE.RingGeometry(.42, .56, 26).rotateX(-PI / 2), s); r.position.set(x, .06, z); layout.add(r); return r; }); for (const [x, z] of [-30, 30].flatMap(x => [.4, ...BZ, 22].map(z => [x, z]))) { const m = part(layout, boxG, M.pt, x, .6, z, [.13, 1.3, .13]); } }
-function updateLayout(step, lt) { const on = step === 0 || (step === 1 && lt < 13); layout.visible = on && (step === 1 || lt > 9.4); layout.lines.forEach((m, i) => { m.scale.z = m.userData.L * (step ? 1 - sm((lt - 11) / 2) : sm((lt - 9.6 - i * .3) / 1.4)); }); layout.marks.forEach((m, i) => { const k = step ? 1 : sm((lt - 12 - i * .08) / .5); m.scale.setScalar(k || .001); }); patchU.scan.value = step === 0 && lt > 8.6 ? (lt - 8.6) * 5.5 : -2;
+  const X = 51.5, Z = 23.75; seg([-X, -Z], [-X, Z]); seg([-X, Z], [X, Z]); seg([X, Z], [X, -Z]); for (const z of BZ) seg([-X, z], [X, z]); for (const q of [-1, 1]) seg([q * 36.5, -Z], [q * X, -Z]); seg([-X, .2], [X, Z]); seg([X, .2], [-X, Z]); layout.lines = [...layout.children];
+  layout.marks = piers.map(([x, z]) => { const r = new THREE.Mesh(new THREE.RingGeometry(.86, 1.02, 30).rotateX(-PI / 2), s); r.position.set(x, .06, z); layout.add(r); return r; }); for (const [x, z] of [-51.5, 51.5].flatMap(x => [-23.75, 0, ...BZ, 23.75].map(z => [x, z]))) { const m = part(layout, boxG, M.pt, x, .6, z, [.13, 1.3, .13]); } }
+function updateLayout(step, lt) { const on = step === 0 || (step === 1 && lt < 13); layout.visible = on && (step === 1 || lt > 9.4); layout.lines.forEach((m, i) => { m.scale.z = m.userData.L * (step ? 1 - sm((lt - 11) / 2) : sm((lt - 9.6 - i * .3) / 1.4)); }); layout.marks.forEach((m, i) => { const k = step ? 1 : sm((lt - 12 - i * .08) / .5); m.scale.setScalar(k || .001); }); patchU.scan.value = step === 0 && lt > 8.6 ? -27 + (lt - 8.6) * 11 : -40;
   const x = step === 1 ? sm(lt / 1.8) * (1 - sm((lt - 12.6) / 2)) : 0; patchMat.opacity = 1 - .86 * x; patchMat.depthWrite = x < .02; pit.visible = x > .01; }

@@ -53,6 +53,10 @@ const TX = {
     g.fillStyle = '#b88a58'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 150; i++) { g.strokeStyle = `rgba(${rand() > .5 ? '90,50,20' : '235,195,140'},.2)`; const x = rand() * w; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 6, 170, x - 6, 340, x, h); g.stroke(); }
   }),
+  glulam: canvasTex(1024, 256, (g, w, h) => {
+    for (let i = 0; i < 12; i++) { const v = .92 + rand() * .14; g.fillStyle = `rgb(${226 * v},${190 * v},${126 * v})`; g.fillRect(0, i * h / 12, w, h / 12 + 1);
+      for (let k = 0; k < 26; k++) { g.strokeStyle = `rgba(${rand() > .5 ? '140,96,40' : '255,232,180'},.2)`; const y = (i + rand()) * h / 12; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(300, y + rand() * 4 - 2, 700, y + rand() * 4 - 2, w, y); g.stroke(); } g.fillStyle = 'rgba(90,58,20,.55)'; g.fillRect(0, i * h / 12, w, 1.5); }
+  }, 2, 1),
   glow: canvasTex(128, 128, (g, w) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }),
 };
 
@@ -70,6 +74,11 @@ const M = {
   joint: std({ color: 0x24262b, metalness: .7, roughness: .4 }),
   flash: std({ color: 0xd9dde0, metalness: .9, roughness: .3 }),
   membrane: std({ color: 0x1a1b1f, roughness: .7 }),
+  vycor: std({ color: 0x23262d, roughness: .7 }),
+  tape: std({ color: 0x0e0f11, roughness: .5 }),
+  alum: std({ color: 0x1d1f24, metalness: .6, roughness: .45 }),
+  ayc: std({ map: TX.glulam, roughness: .62 }), firP: std({ map: TX.fir, color: 0xd6d2cc, roughness: .66 }),
+  bottle: std({ color: 0x3b2410, roughness: .1, metalness: .2 }), tv2: new THREE.MeshBasicMaterial({ color: 0x5f4a2c }), spaWarm: new THREE.MeshBasicMaterial({ color: 0x8a4a1c }),
   steel: std({ color: 0xc9ced4, metalness: .92, roughness: .27 }),
   hologram: new THREE.MeshBasicMaterial({ color: 0xffbe3a, transparent: true, opacity: .05, blending: THREE.AdditiveBlending, depthWrite: false }),
 };
@@ -91,9 +100,10 @@ const LOGOBOX = [28, 8, 176, 257], shieldTo = (g, im, x, y, h) => im && g.drawIm
 M.inlay = std({ roughness: .66, alphaTest: .5, alphaMap: brandTex(1024, 384, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); gsxText(g, w, h, '#fff'); }) });
 { const t = brandTex(512, 192, (g, w, h) => gsxText(g, w, h, '#e2ac2c')); M.brand = std({ map: t, transparent: true, roughness: .4, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0 }); M.mat = std({ map: t, transparent: true, roughness: .95 }); }
 M.shield = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, map: brandTex(512, 570, (g, w, h, im) => shieldTo(g, im, (w - h * .96 * LOGOBOX[2] / LOGOBOX[3]) / 2, h * .02, h * .96)) });
+M.tv = new THREE.MeshBasicMaterial({ map: brandTex(1024, 576, (g, w, h, im) => { const r = g.createLinearGradient(0, 0, w, h); r.addColorStop(0, '#0c1c3a'); r.addColorStop(.55, '#3a2a10'); r.addColorStop(1, '#120d06'); g.fillStyle = r; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(212,158,27,.28)'; g.beginPath(); g.moveTo(0, h); g.lineTo(w * .3, h * .52); g.lineTo(w * .46, h * .74); g.lineTo(w * .68, h * .36); g.lineTo(w, h); g.fill(); if (im) g.drawImage(im, 212, 130, 600, 600 * 272.69 / 725); }) });
 M.gobo = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: M.shield.map });
 { const weave = (g, w, h) => { g.fillStyle = 'rgba(16,17,20,.82)'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(70,72,78,.16)'; for (let i = 0; i < w; i += 4) g.fillRect(i, 0, 1, h); for (let i = 0; i < h; i += 4) g.fillRect(0, i, w, 1); };
-  const mk = (t) => Object.assign(std({ map: t, transparent: true, side: THREE.DoubleSide, roughness: .85, depthWrite: false }), { rx: 1, ry: 1 }); M.screen = mk(brandTex(512, 512, weave)); M.screenL = mk(brandTex(1024, 512, (g, w, h, im) => { weave(g, w, h); if (im) { const k = 430; g.globalAlpha = .6; g.drawImage(im, (w - k) / 2, 175, k, k * 272.69 / 725); g.globalAlpha = 1; } })); }
+  const mk = (t) => Object.assign(std({ map: t, transparent: true, side: THREE.DoubleSide, roughness: .85, depthWrite: false }), { rx: 1, ry: 1 }); M.screen = mk(brandTex(512, 512, weave)); M.screenL = mk(brandTex(1024, 850, (g, w, h, im) => { weave(g, w, h); if (im) { const k = 560; g.globalAlpha = .6; g.drawImage(im, (w - k) / 2, 270, k, k * 272.69 / 725); g.globalAlpha = 1; } })); }
 
 /* unit geometries */
 function boardGeo(w = 5.5 * IN, t = 1 * IN) {
@@ -122,7 +132,7 @@ const boxG = new THREE.BoxGeometry(1, 1, 1), cylG = new THREE.CylinderGeometry(.
 const BATCH = [], EVENTS = [], DRONES = [];           // EVENTS[step] = [{t,p}]  DRONES[step][d] = jobs
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q0 = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
-const STAGE = [42, 3, 26];
+const STAGE = [66, 3, 32];
 
 class Batch {
   /* items: {p,r,s,uv, t0,t1, from:[dx,dy,dz], mode:'fly'|'slide'|'grow'} */

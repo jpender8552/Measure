@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>GSX steel deck build</title>
-<meta name="claude:search" content="Interactive 3D model that builds a 60 by 22 foot steel-framed deck step by step: two beam lines, two-tone TimberTech Vintage with a diamond inlay, waterfall edges and stairs, horizontal cable rail, drink rail, louvered and timber roofs, screens, heaters, fans and LED lighting">
+<meta name="claude:search" content="Interactive 3D model that builds a 103 foot wide wraparound deck step by step: drilled caissons, 10x10 Douglas fir posts, Alaskan yellow cedar glulam beams, CEMCO steel joists, TimberTech aluminum stair and bar frames, two-tone TimberTech Vintage with a diamond inlay, waterfall stairs, cable rail, flat louvered roof, kitchen, bar, hot tub, cold plunge, sauna, fire pit and LED lighting">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800;900&display=swap">
 <style>
@@ -39,9 +39,9 @@ small{display:block;color:var(--soft);font-size:13px;line-height:1.35;padding-bo
 <div id="design"><div class="row"><div>Vintage field board<span id="fieldN"></span></div><div class="sw" id="field"></div></div><div class="row"><div>Vintage border<span id="borderN"></span></div><div class="sw" id="border"></div></div>
 <div class="row"><div><label for="tod">Time of day</label><span>Dawn to night</span></div><input id="tod" type="range" min="0" max="100" value="80"></div>
 <div class="row"><div><label for="lou">Roof louvers</label><span>Closed to open</span></div><input id="lou" type="range" min="0" max="100" value="55"></div>
-<div class="row"><div><label for="scr">Drop screens</label><span>Up to down</span></div><input id="scr" type="range" min="0" max="100" value="0"></div>
+<div class="row"><div><label for="scr">Drop shades</label><span>Up to down</span></div><input id="scr" type="range" min="0" max="100" value="0"></div>
 <div class="row"><div><label for="exp">Explode the layers</label><span>Together to apart</span></div><input id="exp" type="range" min="0" max="100" value="0"></div>
-<div id="views"><button data-v="yard">Yard</button><button data-v="deck">On deck</button><button data-v="under">Under</button><button data-v="top">Top</button></div>
+<div id="views"><button data-v="yard">Yard</button><button data-v="deck">On deck</button><button data-v="under">Under</button><button data-v="top">Top</button><button data-v="kitchen">Kitchen</button><button data-v="bar">Bar</button><button data-v="spa">Spa</button><button data-v="fire">Fire pit</button></div>
 <div class="tog"><label><input id="oL" type="checkbox" checked>LED lights</label><label><input id="oT" type="checkbox" checked>Labels</label><label><input id="oC" type="checkbox" checked>Robots in the build</label></div>
 <small>Concept model, not a plan for a specific home. Stamped engineering governs structure and dimensions. Board colors are renders; the physical sample governs. Furniture is shown for scale.</small></div></section>
 <nav id="bar" aria-label="Timeline"><div id="segs"></div><button id="prev" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button><button id="play" data-on="true" aria-label="Pause"><svg class="p" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><svg class="q" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button id="next" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4l11 8L4 20z"/></svg></button><button id="cam" aria-pressed="true"><span>Auto camera</span></button><button id="spd" aria-label="Playback speed">1×</button></nav></div>
