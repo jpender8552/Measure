@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GSX steel deck build</title>
+<meta name="claude:search" content="Interactive 3D model that builds a steel-framed deck step by step on a black mountain house: Diamond Pier footings, CEMCO steel joists, TimberTech Vintage decking, Fulton rail, louvered pergola, heavy-timber roof cover and LED lighting. Robots, lift drones and a landing booster do the work. Play, scrub or drag to look around, then change board colors, time of day and explode the layers.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--gold:#e0ad35;--ink:#fff;--soft:#c9c5bc;--bg:#0b0b0d;--line:#ffffff24}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden;background:#0b0b0d;color:var(--ink);font:16px/1.45 "Nunito Sans",system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;padding:12px 16px 34px;display:flex;align-items:center;gap:14px;pointer-events:none;background:linear-gradient(#0b0b0dcc,#0b0b0d00)}header svg{height:36px;width:auto;flex:none}
+h1{font-size:15px;font-weight:600;margin:0;color:#fff;line-height:1.25}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}.tag{position:absolute;left:0;top:0;padding:4px 11px;font-size:14px;font-weight:600;white-space:nowrap;background:#0b0b0de0;border-radius:4px;opacity:0;transition:opacity .35s}.tag.on{opacity:1}.tag::after{content:"";position:absolute;left:calc(50% + var(--x,0px));top:100%;width:1.5px;height:var(--l,20px);background:var(--gold)}
+#dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(#111114,#0b0b0d);border-top:1px solid var(--line);display:flex;flex-direction:column}
+#panel{padding:0 16px}#tabs{display:flex;gap:22px}#tabs button{min-height:44px;padding:0;font-weight:600;color:var(--soft);border-bottom:2px solid transparent}#tabs button[aria-selected=true]{color:#fff;border-color:var(--gold)}
+#num{color:var(--gold);font-weight:600;font-size:14px;margin:10px 0 0}h2{font-size:25px;line-height:1.1;font-weight:900;margin:1px 0 4px;letter-spacing:-.01em}#line{margin:0;color:var(--soft);font-size:15px;line-height:1.35}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 0}#stats b{display:block;font-size:19px;font-weight:800;line-height:1.15}#stats span{font-size:13px;color:var(--soft);line-height:1.2;display:block}
+#more{color:var(--gold);font-weight:600;min-height:44px;padding:0;font-size:15px}#how{display:none;overflow:auto;max-height:30vh;padding-bottom:10px}.open #how{display:block}
+h3{font-size:15px;font-weight:800;margin:8px 0 4px}ul{margin:0;padding-left:18px;color:#e6e3dc;font-size:15px}li{margin:3px 0}li::marker{color:var(--gold)}
+#design{display:none;max-height:42vh;overflow:auto;padding:10px 0 6px}[data-tab=design] #design{display:grid;gap:12px}[data-tab=design] #build{display:none}
+.row>div:first-child{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:5px}.row>div:first-child span{color:var(--soft);font-weight:400}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.sw button{height:44px;border-radius:4px;background-size:900% 400%;border:2px solid transparent;box-shadow:inset 0 0 0 1px #0006}.sw button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0;display:block}input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#ffffff40}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--gold);margin-top:-11px;border:3px solid var(--bg)}input[type=range]::-moz-range-track{height:4px;background:#ffffff40}input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--gold);border:0}
+#views{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#views button{min-height:44px;border:1px solid var(--line);border-radius:4px;font-size:14px;font-weight:600}
+.tog{display:flex;flex-wrap:wrap;gap:4px 18px}.tog label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.tog input{width:20px;height:20px;accent-color:var(--gold);margin:0}
+small{display:block;color:var(--soft);font-size:13px;line-height:1.35;padding-bottom:8px}
+#bar{padding:4px 16px 12px;display:grid;grid-template-columns:auto auto auto 1fr auto;align-items:center;gap:0 4px}#segs{grid-column:1/-1;display:flex;gap:3px;height:30px;align-items:center;touch-action:none;cursor:pointer}#segs button{padding:0;height:6px;background:#ffffff30;border-radius:2px;overflow:hidden;pointer-events:none}#segs i{display:block;height:100%;background:var(--gold);transform-origin:0 0;transform:scaleX(0)}
+#bar>button{min-width:46px;height:46px;display:grid;place-items:center;font-weight:800;padding:0}#play{background:var(--gold);color:#0b0b0d;border-radius:50%}#bar svg{width:22px;height:22px;fill:currentColor;display:block}#play[data-on=true] .p,#play[data-on=false] .q{display:none}#cam{justify-self:end;font-weight:600!important;font-size:14px;color:var(--soft);padding:0 6px!important}#cam[aria-pressed=true]{color:var(--gold)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#0b0b0d;transition:opacity .8s;font-weight:600;text-align:center;padding:24px}#load svg{height:92px;width:auto}.ready #load{opacity:0;pointer-events:none}
+@media(max-width:860px) and (max-height:700px){#line{display:none}}
+@media(min-width:861px){header{padding:20px 24px;background:none;width:392px}header svg{height:46px}h1{font-size:16px}
+#dock{position:static;border:0}#panel{position:fixed;left:0;top:0;bottom:0;width:392px;background:#0b0b0df2;padding:92px 24px 24px;overflow:auto;z-index:1}header{z-index:2}#more{display:none}#how{display:block;max-height:none;margin-top:14px}#design{max-height:none}h2{font-size:36px;line-height:1.04;margin:4px 0 10px}#line{font-size:17px}#stats{margin:20px 0 6px}#stats b{font-size:24px}#num{margin-top:22px}h3{margin-top:18px}
+#bar{position:fixed;left:392px;right:0;bottom:0;padding:26px 28px 18px;background:linear-gradient(#0b0b0d00,#0b0b0de8)}#bar>button{cursor:pointer}}
+</style></head><body data-tab="build">
+<canvas id="c" aria-label="3D model of a steel deck being built"></canvas><div id="tags" aria-hidden="true"></div>
+<header>%%LOGO%%<h1>How a steel deck gets built</h1></header>
+<div id="dock"><section id="panel"><div id="tabs" role="tablist"><button id="t-build" role="tab" aria-selected="true">Build</button><button id="t-design" role="tab" aria-selected="false">Design</button></div>
+<div id="build"><p id="num"></p><h2 id="ttl"></h2><p id="line"></p><div id="stats"></div><button id="more" aria-expanded="false">How it goes in</button><div id="how"></div></div>
+<div id="design"><div class="row"><div>Vintage field board<span id="fieldN"></span></div><div class="sw" id="field"></div></div><div class="row"><div>Vintage picture frame<span id="borderN"></span></div><div class="sw" id="border"></div></div>
+<div class="row"><div><label for="tod">Time of day</label><span>Dawn to night</span></div><input id="tod" type="range" min="0" max="100" value="80"></div>
+<div class="row"><div><label for="lou">Pergola louvers</label><span>Closed to open</span></div><input id="lou" type="range" min="0" max="100" value="35"></div>
+<div class="row"><div><label for="exp">Explode the layers</label><span>Together to apart</span></div><input id="exp" type="range" min="0" max="100" value="0"></div>
+<div id="views"><button data-v="yard">Yard</button><button data-v="deck">On deck</button><button data-v="under">Under</button><button data-v="top">Top</button></div>
+<div class="tog"><label><input id="oL" type="checkbox" checked>LED lights</label><label><input id="oT" type="checkbox" checked>Labels</label><label><input id="oC" type="checkbox" checked>Robots in the build</label></div>
+<small>Concept model, not a plan for a specific home. Stamped engineering governs structure and dimensions. Board colors are renders; the physical sample governs. Furniture is shown for scale.</small></div></section>
+<nav id="bar" aria-label="Timeline"><div id="segs"></div><button id="prev" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button><button id="play" data-on="true" aria-label="Pause"><svg class="p" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><svg class="q" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button id="next" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4l11 8L4 20z"/></svg></button><button id="cam" aria-pressed="true"><span>Auto camera</span></button><button id="spd" aria-label="Playback speed">1×</button></nav></div>
+<div id="load">%%LOGO2%%<div>Loading the build</div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+%%JS%%
+</script></body></html>
