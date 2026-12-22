@@ -20,14 +20,14 @@ function updateDrones(step, lt, dt, now) {
 /* crawler arm: 2-link IK, reaches 21 ft */
 const crawlers = [-1, 1].map(sd => { const g = grp(crew), L = 10.5; g.scale.setScalar(1);
   for (const a of [-1, 1]) { part(g, new RoundedBoxGeometry(1.1, 1.3, 5.6, 3, .5), M.joint, a * 1.9, .66, 0); for (let i = 0; i < 4; i++) part(g, new THREE.CylinderGeometry(.38, .38, .12, 14).rotateZ(PI / 2), M.gold, a * 2.48, .62, -1.8 + i * 1.2); }
-  part(g, new RoundedBoxGeometry(3, .9, 4.2, 3, .25), M.white, 0, 1.5, 0); const t = grp(g, 0, 2, 0); part(t, new THREE.CylinderGeometry(1.25, 1.45, .7, 24), M.joint, 0, .2, 0); part(t, new RoundedBoxGeometry(2, 1.6, 2.1, 3, .4), M.white, 0, 1.1, -.4); part(t, boxG, eye, 0, 1.35, .67, [1.2, .1, .05]);
+  part(g, new RoundedBoxGeometry(3, .9, 4.2, 3, .25), M.white, 0, 1.5, 0); const t = grp(g, 0, 2, 0); part(t, new THREE.CylinderGeometry(1.25, 1.45, .7, 24), M.joint, 0, .2, 0); part(t, new RoundedBoxGeometry(2, 1.6, 2.1, 3, .4), M.white, 0, 1.1, -.4); part(t, boxG, eye, 0, 1.35, .67, [1.2, .1, .05]); for (const a of [-1, 1]) { const d = part(t, new THREE.PlaneGeometry(1.5, .56), M.mat, a * 1.005, 1.1, -.4); d.rotation.y = a * PI / 2; d.castShadow = false; }
   const sh = grp(t, 0, 1.4, 0), jt = (p, r, z) => { part(p, new THREE.CylinderGeometry(r, r, 1.5, 20).rotateZ(PI / 2), M.gold, 0, 0, z); part(p, new THREE.CylinderGeometry(r * .6, r * .6, 1.62, 20).rotateZ(PI / 2), M.joint, 0, 0, z); };
   jt(sh, .72, 0); part(sh, new RoundedBoxGeometry(.74, .74, L - .6, 3, .3), M.white, 0, 0, L / 2); part(sh, boxG, M.joint, 0, .36, L / 2, [.3, .12, L - 3]); part(sh, cylG, M.steel, 0, -.62, L * .32, [.26, L * .5, .26]).rotation.x = PI / 2;
   const el = grp(sh, 0, 0, L); jt(el, .58, 0); part(el, new RoundedBoxGeometry(.54, .54, L - 1.4, 3, .25), M.white, 0, 0, L / 2 - .3); part(el, boxG, M.gold, .275, 0, L / 2, [.03, .16, L - 4]); part(el, boxG, M.gold, -.275, 0, L / 2, [.03, .16, L - 4]); const w = grp(el, 0, 0, L - 1); jt(w, .38, 0); part(w, new THREE.ConeGeometry(.26, 1, 14).rotateX(PI / 2), M.joint, 0, 0, .7);
   const tip = part(w, new THREE.SphereGeometry(.12, 10, 8), eye, 0, 0, 1.2);
   return { g, t, sh, el, w, tip, sd, L, pos: new THREE.Vector3(sd * 36, 0, 15), aim: new THREE.Vector3(sd * 27, 8, 20) }; });
 const lastEvent = (step, lt, ok) => { const E = EVENTS[step] || []; let r = null; for (const e of E) { if (e.t > lt + .5) break; if (!ok || ok(e)) r = e; } return r; };
-const CRAWL = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11]);
+const CRAWL = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]);
 function updateCrawlers(step, lt, dt) {
   for (const c of crawlers) { const e = lastEvent(step, lt, e => Math.sign(e.p[0] || 1) === c.sd && Math.abs(e.p[0]) > 13), z = CRAWL.has(step); let to, aim;
     if (z && e && lt > .5) { to = new THREE.Vector3(c.sd * 35.4, 0, clamp(e.p[2], 4, 19)); aim = new THREE.Vector3(e.p[0], e.p[1] + .25, e.p[2]); } else { to = new THREE.Vector3(c.sd * (step >= LIT ? 44 : 36), 0, step >= LIT ? 14 : 15); aim = new THREE.Vector3(to.x - c.sd * 9, 8 + Math.sin(lt * .8 + c.sd) * 1.2, to.z + 6); }
@@ -36,7 +36,7 @@ function updateCrawlers(step, lt, dt) {
     const L2 = c.L - 1, a = Math.acos(clamp((c.L * c.L + d * d - L2 * L2) / (2 * c.L * d), -1, 1)), b = Math.acos(clamp((c.L * c.L + L2 * L2 - d * d) / (2 * c.L * L2), -1, 1)), el = Math.atan2(h, r); c.sh.rotation.x = -(el + a); c.el.rotation.x = PI - b; c.w.rotation.x = clamp(PI / 2 - (-(el + a) + PI - b), -1.2, 1.7); } }
 
 /* humanoids */
-const bots = [0, 1, 2].map(i => { const g = grp(crew), body = grp(g, 0, 2.95, 0); part(body, new RoundedBoxGeometry(.95, .5, .6, 3, .2), M.joint, 0, 0, 0); const tor = grp(body, 0, .25, 0); part(tor, new RoundedBoxGeometry(1.25, 1.35, .72, 4, .28), M.white, 0, .78, 0); part(tor, new RoundedBoxGeometry(.8, .5, .6, 3, .15), M.joint, 0, .1, 0); part(tor, boxG, M.gold, 0, 1.02, .365, [.5, .07, .02]); part(tor, new RoundedBoxGeometry(.8, .95, .4, 3, .12), M.joint, 0, .85, -.45);
+const bots = [0, 1, 2].map(i => { const g = grp(crew), body = grp(g, 0, 2.95, 0); part(body, new RoundedBoxGeometry(.95, .5, .6, 3, .2), M.joint, 0, 0, 0); const tor = grp(body, 0, .25, 0); part(tor, new RoundedBoxGeometry(1.25, 1.35, .72, 4, .28), M.white, 0, .78, 0); part(tor, new RoundedBoxGeometry(.8, .5, .6, 3, .15), M.joint, 0, .1, 0); { const d = part(tor, new THREE.PlaneGeometry(.72, .27), M.mat, 0, .98, .366); d.castShadow = false; const e = part(tor, new THREE.PlaneGeometry(.7, .26), M.brand, 0, .92, -.656); e.rotation.y = PI; e.castShadow = false; } part(tor, new RoundedBoxGeometry(.8, .95, .4, 3, .12), M.joint, 0, .85, -.45);
   const head = grp(tor, 0, 1.62, 0); part(head, cap(.27, .2), M.white, 0, .3, 0); part(head, new RoundedBoxGeometry(.46, .3, .2, 3, .09), M.blackM, 0, .32, .19); part(head, boxG, eye, 0, .33, .295, [.34, .045, .02]);
   const limb = (p, x, y, r, a, b, foot) => { const u = grp(p, x, y, 0); part(u, new THREE.SphereGeometry(r * 1.3, 14, 10), M.joint); part(u, cap(r, a - r * 2), M.white, 0, -a / 2, 0); const l = grp(u, 0, -a, 0); part(l, new THREE.SphereGeometry(r * 1.05, 12, 8), M.joint); part(l, cap(r * .82, b - r * 1.7), foot ? M.white : M.joint, 0, -b / 2, 0); if (foot) part(l, new RoundedBoxGeometry(.36, .2, .78, 3, .08), M.joint, 0, -b + .02, .14); else part(l, new THREE.SphereGeometry(.13, 10, 8), M.white, 0, -b, 0); return [u, l]; };
   const o = { g, body, tor, head, aL: limb(tor, -.78, 1.25, .15, .92, .9), aR: limb(tor, .78, 1.25, .15, .92, .9), lL: limb(body, -.28, -.1, .2, 1.36, 1.38, 1), lR: limb(body, .28, -.1, .2, 1.36, 1.38, 1), pos: new THREE.Vector3(38 + i * 2.6, 0, 36), ph: i, face: 0, i };
@@ -49,11 +49,12 @@ function botGoal(step, lt, i) {
   switch (step) {
     case 1: return [x, 0, z + 1.7, PI, 'kneel']; case 2: return [clamp(x, -29, 29) + (i - 1) * .4, 0, 2.3, PI, 'up']; case 3: return [x + 1.1, 0, z + 1.9, PI + .3, 'up'];
     case 4: case 5: return [clamp(x, -29, 29), 0, 24.4 + (i % 2), PI, 'up']; case 6: { const s = i === 1 ? -1 : 1; return i === 2 ? [2, 0, 36, PI, 'point'] : [s * 7.6, 0, clamp(z, 23.5, 31), -s * PI / 2, 'work']; }
-    case 7: { const zz = clamp(Math.min(z, 20.5) - 2, .9, 19); return [clamp(x, -28, 28) + (i - 1), 6, zz, 0, 'kneel']; }
+    case 7: { const zz = clamp(Math.min(z, 20.5) - 2, .9, 19); return [clamp(clamp(x, -28, 28) + (i - 1) * 2.6, -28.6, 28.6), 6, clamp(zz + (i === 1 ? -1.6 : 0), .9, 19), 0, 'kneel']; }
     case 8: return z > 23 ? [(i - 1) * 7.6 || 7.8, 0, clamp(z, 23.5, 32), i === 0 ? PI / 2 : -PI / 2, 'work'] : [clamp(x, -29, 29) + (Math.abs(x) > 29 ? Math.sign(x) * 3 : 0), 0, Math.abs(x) > 29 ? z : 24.6, Math.abs(x) > 29 ? -Math.sign(x) * PI / 2 : PI, 'up'];
     case 9: if (z > 22.6) return [(i === 0 ? -1 : 1) * 7.7, 0, clamp(z, 23.5, 32), (i === 0 ? 1 : -1) * PI / 2, 'up']; return [clamp(x, -27.6, 27.6) * (Math.abs(x) < 7 ? 1.2 : 1), 6, clamp(z, 1, 19.6), z > 19 ? 0 : Math.sign(x) * PI / 2, 'work'];
     case 10: return [[-26.6, 6, 17.4, 0, 'up'], [-12.4, 6, 17, 0, 'up'], [-19.4, 6, 8, PI, 'up']][i];
-    case 11: return [[12.6, 6, 17.6, 0, 'up'], [26.4, 6, 17.2, 0, 'up'], [19.5, 6, 9.4, PI, 'up']][i]; } }
+    case 11: return [[12.6, 6, 17.6, 0, 'up'], [26.4, 6, 17.2, 0, 'up'], [19.5, 6, 9.4, PI, 'up']][i];
+    case 12: return lt < 5 ? [[-20, 6, 18.6, 0, 'up'], [20, 6, 18.6, 0, 'up'], [2, 6, 12, 0, 'point']][i] : [[-15, 6, 15, -PI / 2, 'up'], [15, 6, 17, PI / 2, 'up'], [0, 0, 36, PI, 'point']][i]; } }
 function updateBots(step, lt, dt, now) {
   for (const b of bots) { const [x, y, z, f, pose] = botGoal(step, lt, b.i), dx = x - b.pos.x, dz = z - b.pos.z, d = Math.hypot(dx, dz), v = Math.min(d, (d > 9 ? 22 : 8.5) * dt), dy = y - b.pos.y;
     if (Math.abs(dy) > .05 && d > 4 && y > 1) { b.pos.y += Math.sign(dy) * Math.min(Math.abs(dy), 9 * dt); } else b.pos.y += Math.sign(dy) * Math.min(Math.abs(dy), 9 * dt);
@@ -97,7 +98,7 @@ function updateShow(step, lt, now) { const s = show; s.o.visible = step >= FIN &
 
 /* layout: string lines, stakes, pier marks */
 const layout = grp(scene); { const s = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.4, .3) }), seg = (a, b) => { const v = new THREE.Vector3(b[0] - a[0], 0, b[1] - a[1]), m = new THREE.Mesh(boxG, s); m.position.set((a[0] + b[0]) / 2, .7, (a[1] + b[1]) / 2); m.scale.set(.05, .05, v.length()); m.rotation.y = Math.atan2(v.x, v.z); m.userData.L = v.length(); layout.add(m); return m; };
-  seg([-30, .2], [-30, 22.2]); seg([-30, 22.2], [30, 22.2]); seg([30, 22.2], [30, .2]); for (const z of BZ) seg([-30, z], [30, z]); seg([-30, .2], [30, 22.2]); seg([30, .2], [-30, 22.2]); layout.lines = [...layout.children];
-  layout.marks = piers.map(([x, z]) => { const r = new THREE.Mesh(new THREE.RingGeometry(.42, .56, 26).rotateX(-PI / 2), s); r.position.set(x, .06, z); layout.add(r); return r; }); for (const [x, z] of [-30, 30].flatMap(x => [.4, ...BZ, 22.2].map(z => [x, z]))) { const m = part(layout, boxG, M.pt, x, .6, z, [.13, 1.3, .13]); } }
+  seg([-30, .2], [-30, 22]); seg([-30, 22], [30, 22]); seg([30, 22], [30, .2]); for (const z of BZ) seg([-30, z], [30, z]); seg([-30, .2], [30, 22]); seg([30, .2], [-30, 22]); layout.lines = [...layout.children];
+  layout.marks = piers.map(([x, z]) => { const r = new THREE.Mesh(new THREE.RingGeometry(.42, .56, 26).rotateX(-PI / 2), s); r.position.set(x, .06, z); layout.add(r); return r; }); for (const [x, z] of [-30, 30].flatMap(x => [.4, ...BZ, 22].map(z => [x, z]))) { const m = part(layout, boxG, M.pt, x, .6, z, [.13, 1.3, .13]); } }
 function updateLayout(step, lt) { const on = step === 0 || (step === 1 && lt < 13); layout.visible = on && (step === 1 || lt > 9.4); layout.lines.forEach((m, i) => { m.scale.z = m.userData.L * (step ? 1 - sm((lt - 11) / 2) : sm((lt - 9.6 - i * .3) / 1.4)); }); layout.marks.forEach((m, i) => { const k = step ? 1 : sm((lt - 12 - i * .08) / .5); m.scale.setScalar(k || .001); }); patchU.scan.value = step === 0 && lt > 8.6 ? (lt - 8.6) * 5.5 : -2;
   const x = step === 1 ? sm(lt / 1.8) * (1 - sm((lt - 12.6) / 2)) : 0; patchMat.opacity = 1 - .86 * x; patchMat.depthWrite = x < .02; pit.visible = x > .01; }

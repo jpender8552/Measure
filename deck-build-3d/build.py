@@ -9,6 +9,8 @@ logo = re.sub(r'<\?xml.*?\?>\s*|data-name="[^"]*"|\sid="Layer[^"]*"', '', rd('lo
 js = '\n'.join(rd(f) for f in ['prelude.js', 'core.js', 'world.js', 'deck.js', 'robots.js', 'main.js'])
 assert '/* board colours */' in js
 js = js.replace('/* board colours */', 'const TEXDATA = ' + json.dumps(tex) + ';', 1)
+logo_uri = 'data:image/svg+xml;base64,' + base64.b64encode(logo.replace('<svg ', '<svg width="1450" height="545" ', 1).encode()).decode()
+js = js.replace('/* brand art */', f'const LOGOURI = "{logo_uri}";', 1); assert 'const LOGOURI' in js
 h = rd('index.html').replace('%%JS%%', js)
 for k in ('%%LOGO%%', '%%LOGO2%%'):
     i = k.strip('%'); h = h.replace(k, logo.replace('linear-gradient)', f'{i})').replace('id="linear-gradient"', f'id="{i}"').replace('cls-', i + '-').replace('<svg ', '<svg role="img" aria-label="GS Exterior Experts" ', 1))

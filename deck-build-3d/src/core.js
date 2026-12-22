@@ -78,11 +78,22 @@ const M = {
 function boardMaterial(extra = {}) {
   const m = std({ roughness: .66, metalness: 0, ...extra });
   m.onBeforeCompile = (s) => {
-    s.vertexShader = 'attribute vec4 iuv;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = uv*iuv.xy+iuv.zw;\n#endif');
+    s.vertexShader = 'attribute vec4 iuv; attribute vec2 isk;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n float kk=(position.x>0.?isk.x:isk.y)*position.z;\n#ifdef USE_MAP\n vMapUv = uv*iuv.xy+iuv.zw; vMapUv.x+=kk*iuv.x;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.x+=kk;');  // isk skews each end for 45-degree cuts
   };
   return m;
 }
 M.field = boardMaterial(); M.border = boardMaterial();
+
+/* GSX marks: drawn once at load, redrawn when the font and logo are in */
+const REDRAW = [], brandTex = (w, h, draw) => { const t = canvasTex(w, h, () => { }); const go = (im) => { const g = t.image.getContext('2d'); g.clearRect(0, 0, w, h); draw(g, w, h, im); t.needsUpdate = true; }; REDRAW.push(go); return t; };
+const gsxText = (g, w, h, fill) => { g.fillStyle = fill; g.font = `900 ${h * 1.12}px "Nunito Sans",Arial,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GSX', w / 2, h * .555, w * .96); };
+const LOGOBOX = [28, 8, 176, 257], shieldTo = (g, im, x, y, h) => im && g.drawImage(im, LOGOBOX[0] * 2, LOGOBOX[1] * 2, LOGOBOX[2] * 2, LOGOBOX[3] * 2, x, y, h * LOGOBOX[2] / LOGOBOX[3], h);
+M.inlay = std({ roughness: .66, alphaTest: .5, alphaMap: brandTex(1024, 384, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); gsxText(g, w, h, '#fff'); }) });
+{ const t = brandTex(512, 192, (g, w, h) => gsxText(g, w, h, '#e2ac2c')); M.brand = std({ map: t, transparent: true, roughness: .4, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0 }); M.mat = std({ map: t, transparent: true, roughness: .95 }); }
+M.shield = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, map: brandTex(512, 570, (g, w, h, im) => shieldTo(g, im, (w - h * .96 * LOGOBOX[2] / LOGOBOX[3]) / 2, h * .02, h * .96)) });
+M.gobo = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: M.shield.map });
+{ const weave = (g, w, h) => { g.fillStyle = 'rgba(16,17,20,.82)'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(70,72,78,.16)'; for (let i = 0; i < w; i += 4) g.fillRect(i, 0, 1, h); for (let i = 0; i < h; i += 4) g.fillRect(0, i, w, 1); };
+  const mk = (t) => Object.assign(std({ map: t, transparent: true, side: THREE.DoubleSide, roughness: .85, depthWrite: false }), { rx: 1, ry: 1 }); M.screen = mk(brandTex(512, 512, weave)); M.screenL = mk(brandTex(1024, 512, (g, w, h, im) => { weave(g, w, h); if (im) { const k = 430; g.globalAlpha = .6; g.drawImage(im, (w - k) / 2, 175, k, k * 272.69 / 725); g.globalAlpha = 1; } })); }
 
 /* unit geometries */
 function boardGeo(w = 5.5 * IN, t = 1 * IN) {
@@ -90,10 +101,10 @@ function boardGeo(w = 5.5 * IN, t = 1 * IN) {
   for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) + .5, Math.abs(n.getY(i)) > .5 ? p.getZ(i) / w + .5 : clamp(p.getY(i) / t + .5) * .16 + .08);
   return g;
 }
-function mitreGeo(pts, t = IN, alongZ = false) { /* pts: plan polygon [x,z]; long axis grain */
+function mitreGeo(pts, t = IN, alongZ = false, w = 5.5 * IN) { /* pts: plan polygon [x,z]; long axis grain */
   const s = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
   const g = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false }); g.rotateX(-PI / 2); g.translate(0, -t / 2, 0);
-  const xs = pts.map(q => q[0]), zs = pts.map(q => q[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), w = 5.5 * IN;
+  const xs = pts.map(q => q[0]), zs = pts.map(q => q[1]), x0 = Math.min(...xs), z0 = Math.min(...zs);
   const p = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) alongZ ? uv.setXY(i, (p.getZ(i) - z0) / 20, clamp((p.getX(i) - x0) / w)) : uv.setXY(i, (p.getX(i) - x0) / 20, clamp((p.getZ(i) - z0) / w));
   return g;
@@ -119,6 +130,7 @@ class Batch {
     Object.assign(this, { step, items, layer, name, state: '' });
     const g = items[0].uv ? geo.clone() : geo;
     if (items[0].uv) g.setAttribute('iuv', new THREE.InstancedBufferAttribute(new Float32Array(items.flatMap(i => i.uv)), 4));
+    if (items.some(i => i.sk)) g.setAttribute('isk', new THREE.InstancedBufferAttribute(new Float32Array(items.flatMap(i => i.sk || [0, 0])), 2));
     this.mesh = new THREE.InstancedMesh(g, mat, items.length); this.mesh.castShadow = shadow; this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
     if (tint) { const c = new THREE.Color(); items.forEach((_, i) => { const v = 1 - rand() * tint; this.mesh.setColorAt(i, c.setRGB(v, v, v)); }); }
     parent.add(this.mesh);
