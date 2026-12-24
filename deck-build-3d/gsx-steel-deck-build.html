@@ -387,10 +387,11 @@ const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: fals
   vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.99999; }',
   fragmentShader: `uniform vec3 top,hor,sun,dir; uniform float night; varying vec3 d;
   float h(vec3 p){ return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5); }
+  float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
   void main(){ vec3 v=normalize(d); float y=max(v.y,0.); vec3 c=mix(hor,top,pow(smoothstep(0.,.62,y),.62));
    float s=max(dot(v,normalize(dir)),0.); c+=sun*(pow(s,900.)*3.+pow(s,14.)*.16)*(1.-night*.7);
    if(night>.02){ vec3 g=floor(v*190.); float r=h(g); vec3 f=fract(v*190.)-.5; float st=step(.9935,r)*smoothstep(.34,.0,length(f)); c+=vec3(.9,.95,1.)*st*night*smoothstep(.03,.25,v.y)*(.5+r*.8);
-     float band=smoothstep(.34,0.,abs(dot(v,normalize(vec3(.5,.35,.78)))))*night; c+=vec3(.05,.06,.1)*band*(.55+.5*h(floor(v*46.))); }
+     float band=smoothstep(.34,0.,abs(dot(v,normalize(vec3(.5,.35,.78)))))*night; c+=vec3(.05,.06,.1)*band*smoothstep(.2,.95,vn(v*5.)*.5+vn(v*13.)*.3+vn(v*31.)*.2)*1.5; }
    gl_FragColor=vec4(c,1.); }` });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 20), skyMat); sky.renderOrder = -10; scene.add(sky);
 const envMat = skyMat.clone(); envMat.uniforms = skyMat.uniforms; envMat.fragmentShader = skyMat.fragmentShader.replace('gl_FragColor=vec4(c,1.);', 'gl_FragColor=vec4(mix(c,vec3(dot(c,vec3(.3,.59,.11))),.72),1.);');
@@ -851,7 +852,7 @@ function botGoal(step, lt, i) { const H = D.H;
     case 10: return [[-28.4, H, 18.6, 0, 'up'], [-13, H, 18.4, 0, 'up'], [-20.7, H, 8, PI, 'up']][i];
     case 11: return [[13, H, 18.6, 0, 'up'], [28.6, H, 18.4, 0, 'up'], [20.7, H, 9.4, PI, 'up']][i];
     case 12: return lt < 5 ? [[-20.7, H, 20, 0, 'up'], [20.7, H, 20, 0, 'up'], [2, H, 12, 0, 'point']][i] : [[-26.4, H, 5.6, -PI / 2, 'up'], [15.5, H, 17, PI / 2, 'up'], [0, 0, 44, PI, 'point']][i];
-    case 13: return [[-25.6, H, 6.6, -PI / 2, 'work'], [-44.6, H, 14.9, 0, 'work'], [-37.6, H, 20.6, PI, 'work']][i];
+    case 13: return [[-25.6, H, 6.6, -PI / 2, 'work'], [-44.6, H, 14.9, 0, 'work'], [-33.4, H, 17.2, -PI / 2, 'work']][i];
     case 14: return [[-38, H, -8, -PI / 2, 'work'], [-37.6, H, -13.6, -PI / 2, 'work'], [40.6, H, 18.6, PI, lt < 14 ? 'point' : 'work']][i]; } }
 function updateBots(step, lt, dt, now) {
   for (const b of bots) { const [x, y, z, f, pose] = botGoal(step, lt, b.i), dx = x - b.pos.x, dz = z - b.pos.z, d = Math.hypot(dx, dz), v = Math.min(d, (d > 9 ? 22 : 8.5) * dt), dy = y - b.pos.y;
@@ -934,7 +935,7 @@ const STEPS = [
   S('Kitchen and bar', 'Kitchen on the TV wall, and a bar built from Vintage decking on an aluminum frame.', [['9 ft', 'kitchen run'], ['13 ft', 'waterfall bar'], ['6', 'bar stools']],
     ['Bar framed in black TimberTech aluminum', 'Kitchen base framed in CEMCO steel, taped like the joists', 'Vintage boards screwed to both frames, same 3⁄16 in gap as the deck', 'Dark Vintage bar top miters and waterfalls to the deck at both ends', 'Grill, sink, fridge and kamado in the kitchen; back bar with drink fridges', 'Clearances around the grill per its manual'], ['Frames level and anchored into blocking', 'Boards line up around the corners', 'Gas, water and power stubbed before cladding'], [['Aluminum bar frame', [-45, D.H + 2, 17.8], 6.5], ['Waterfall bar top', [-36, D.H + 3.5, 17], 14], ['Built-in kitchen', [-28.2, D.H + 3, 6], 12.6]]),
   S('Spa wing and fire pit', 'Hot tub, cold plunge and sauna down one side, fire pit on the other.', [['8 × 8', 'hot tub'], ['10 × 6', 'sauna'], ['6', 'fire pit chairs']],
-    ['Surrounds framed in CEMCO steel, clad in two-tone Vintage', 'Hot tub sits over the short glulam beams; the engineer confirms the filled weight', 'Cold plunge with a dark surround and gold trim', 'Sauna with cedar benches and a glass front', 'Round stone gas fire pit in the front corner, on a heat shield over the decking'], ['Access panel at the tub equipment', 'Fire pit clearances per its manual', 'Drains run clear of the frame'], [['Hot tub', [-42, D.H + 3, -4], 12.8], ['Cold plunge', [-41, D.H + 2.6, -12], 13.6], ['Sauna', [-41, D.H + 7, -16.4], 14.8], ['Fire pit', [41.5, D.H + 2, 12], 16]]),
+    ['Surrounds framed in CEMCO steel, clad in two-tone Vintage', 'Hot tub sits over the short glulam beams; the engineer confirms the filled weight', 'Cold plunge with a dark surround and gold trim', 'Sauna with cedar benches and a glass front', 'Round stone gas fire pit in the front corner, on a heat shield over the decking'], ['Access panel at the tub equipment', 'Fire pit clearances per its manual', 'Drains run clear of the frame'], [['Hot tub', [-42, D.H + 3, -4], 12.2, 15], ['Cold plunge', [-41, D.H + 2.6, -12], 12.8, 15], ['Sauna', [-41, D.H + 7, -16.4], 13.2, 15], ['Fire pit', [41.5, D.H + 2, 12], 16]]),
   S('Light it up', 'Loom low-voltage LED on every edge, step, post, bar and beam.', [[Q.led.toLocaleString() + ' ft', 'LED strip'], [Q.fixtures, 'point lights'], ['12 V', 'low voltage']],
     ['Strip under both edges of the drink rail and under the waterfall edge', 'Light channel set around the diamond inlay', 'A line under every nosing and six lights in every riser', 'Lit post caps on the rail and the stair', 'In-deck lights in the border and down the breakers', 'Bar, kitchen, tub, plunge and sauna all lit', 'Louver frame, gable, ridge and cedar ceiling'], ['Every light on before the crew leaves', 'Same color temperature throughout', 'Transformers sized to the full run'], [['Post cap light', [-22, D.H + 3.9, 23.5], 4], ['Under-drink-rail LED', [22, D.H + 2.9, 23.5], 5], ['Riser lights', [6, 6, 30], 6]]),
   S('End of construction', 'Drag to look around. Open Design to change boards, louvers, shades and time of day.', [[(Math.round((2 * D.XE * D.ZE - 2 * (D.XE - 36.36) * D.ZB) / 10) * 10).toLocaleString(), 'square feet'], ['Steel', 'joists on glulam'], ['Vintage', 'and cable rail']],
@@ -958,7 +959,7 @@ const SHOTS = [
   [[0, [18, 19, 78.3], [22.5, 15, 13.2]], [10, [75, 34, 70.2], [28.5, 17, 13.2]], [21, [33, 16.5, 75.6], [15, 16, 9.9]]],
   [[0, [-75, 20.2, 62.1], [-28.5, 15, 13.2]], [7, [-36, 19, 59.4], [-25.5, 16, 13.2]], [13, [0, 20.2, 89.1], [0, 15, 11]], [20, [39, 17.8, 67.5], [18, 16, 13.2]]],
   [[0, [-6, 24, 42], [-32, 12, 10]], [8, [-50, 21, 40], [-39, 12, 14]], [14, [-34, 19, 37], [-37, 12, 13]], [19, [-13, 15.8, 17], [-30.5, 12.6, 6]]],
-  [[0, [-80, 26, 14], [-42, 12, -8]], [8, [-70, 20, 6], [-42, 12, -9]], [13.5, [-62, 22, 22], [-40, 12, -6]], [20, [62, 21, 40], [36, 11, 8]]],
+  [[0, [-80, 26, 14], [-42, 12, -8]], [8, [-70, 20, 6], [-42, 12, -9]], [12.8, [-62, 25, 24], [-40, 12, -4]], [16.2, [4, 36, 66], [6, 11, 6]], [20, [60, 21, 38], [39, 11, 9]]],
   [[0, [-60, 20.2, 78.3], [-3, 12, 12.1]], [9, [46.5, 20.2, 64.8], [13.5, 12, 12.1]], [18, [0, 19, 99.9], [0, 15, 4.4]]],
   [[0, [0, 16.5, 105.3], [0, 18, 0]], [7, [-39, 12.8, 110.7], [0, 36, -6.6]], [14, [15, 12.8, 124.2], [24, 38, 0]], [26, [30, 17.8, 118.8], [3, 26, 0]]]];
 
@@ -986,8 +987,8 @@ function shot(step, lt, now) { const L = SHOTS[step]; let i = 0; while (i < L.le
 
 /* labels */
 const tagBox = $('#tags'); let tagStep = -1, tagEls = [];
-function tags(step, lt) { if (step !== tagStep) { tagStep = step; tagBox.innerHTML = ''; tagEls = STEPS[step].tags.map(([t, p, s]) => { const e = document.createElement('div'); e.className = 'tag'; e.textContent = t; tagBox.append(e); return { e, p: V(p), s }; }); }
-  const used = []; const lim = W > 860 ? 0 : $('#dock').getBoundingClientRect().top; for (const g of tagEls) { _p.copy(g.p); _p.y += EXL(step) * EX; _p.project(camera); const x = (_p.x * .5 + .5) * W; let y = (-_p.y * .5 + .5) * HH; const on = st.labels && lt > g.s && _p.z < 1 && x > (W > 860 ? $('#panel').getBoundingClientRect().right + 10 : 30) && x < W - 30 && y > 90 && y < (lim || HH - 110) - 6; g.e.classList.toggle('on', on); if (!on) continue; let ly = y - 46; for (const u of used) if (Math.abs(u[0] - x) < 170 && Math.abs(u[1] - ly) < 32) ly = u[1] - 34; used.push([x, ly]); const half = g.e.offsetWidth / 2 + 8, lx = clamp(x, half + (W > 860 ? $('#panel').getBoundingClientRect().right : 0), W - half); g.e.style.transform = `translate(${lx}px,${ly}px) translate(-50%,-50%)`; g.e.style.setProperty('--l', Math.max(0, y - ly - 14) + 'px'); g.e.style.setProperty('--x', x - lx + 'px'); } }
+function tags(step, lt) { if (step !== tagStep) { tagStep = step; tagBox.innerHTML = ''; tagEls = STEPS[step].tags.map(([t, p, s, u = 1e9]) => { const e = document.createElement('div'); e.className = 'tag'; e.textContent = t; tagBox.append(e); return { e, p: V(p), s, u }; }); }
+  const used = []; const lim = W > 860 ? 0 : $('#dock').getBoundingClientRect().top; for (const g of tagEls) { _p.copy(g.p); _p.y += EXL(step) * EX; _p.project(camera); const x = (_p.x * .5 + .5) * W; let y = (-_p.y * .5 + .5) * HH; const on = st.labels && lt > g.s && lt < g.u && _p.z < 1 && x > (W > 860 ? $('#panel').getBoundingClientRect().right + 10 : 30) && x < W - 30 && y > 90 && y < (lim || HH - 110) - 6; g.e.classList.toggle('on', on); if (!on) continue; let ly = y - 46; for (const u of used) if (Math.abs(u[0] - x) < 170 && Math.abs(u[1] - ly) < 32) ly = u[1] - 34; used.push([x, ly]); const half = g.e.offsetWidth / 2 + 8, lx = clamp(x, half + (W > 860 ? $('#panel').getBoundingClientRect().right : 0), W - half); g.e.style.transform = `translate(${lx}px,${ly}px) translate(-50%,-50%)`; g.e.style.setProperty('--l', Math.max(0, y - ly - 14) + 'px'); g.e.style.setProperty('--x', x - lx + 'px'); } }
 const EXL = (s) => [0, 0, 0, 1, 2.6, 2.6, 0, 5.2, 5.2, 7.2, 10, 10, 10, 5.2, 5.2, 7.2, 0][s];
 
 /* interface */

@@ -60,7 +60,7 @@ function botGoal(step, lt, i) { const H = D.H;
     case 10: return [[-28.4, H, 18.6, 0, 'up'], [-13, H, 18.4, 0, 'up'], [-20.7, H, 8, PI, 'up']][i];
     case 11: return [[13, H, 18.6, 0, 'up'], [28.6, H, 18.4, 0, 'up'], [20.7, H, 9.4, PI, 'up']][i];
     case 12: return lt < 5 ? [[-20.7, H, 20, 0, 'up'], [20.7, H, 20, 0, 'up'], [2, H, 12, 0, 'point']][i] : [[-26.4, H, 5.6, -PI / 2, 'up'], [15.5, H, 17, PI / 2, 'up'], [0, 0, 44, PI, 'point']][i];
-    case 13: return [[-25.6, H, 6.6, -PI / 2, 'work'], [-44.6, H, 14.9, 0, 'work'], [-37.6, H, 20.6, PI, 'work']][i];
+    case 13: return [[-25.6, H, 6.6, -PI / 2, 'work'], [-44.6, H, 14.9, 0, 'work'], [-33.4, H, 17.2, -PI / 2, 'work']][i];
     case 14: return [[-38, H, -8, -PI / 2, 'work'], [-37.6, H, -13.6, -PI / 2, 'work'], [40.6, H, 18.6, PI, lt < 14 ? 'point' : 'work']][i]; } }
 function updateBots(step, lt, dt, now) {
   for (const b of bots) { const [x, y, z, f, pose] = botGoal(step, lt, b.i), dx = x - b.pos.x, dz = z - b.pos.z, d = Math.hypot(dx, dz), v = Math.min(d, (d > 9 ? 22 : 8.5) * dt), dy = y - b.pos.y;

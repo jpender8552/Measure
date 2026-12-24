@@ -13,10 +13,11 @@ const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: fals
   vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.99999; }',
   fragmentShader: `uniform vec3 top,hor,sun,dir; uniform float night; varying vec3 d;
   float h(vec3 p){ return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5); }
+  float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
   void main(){ vec3 v=normalize(d); float y=max(v.y,0.); vec3 c=mix(hor,top,pow(smoothstep(0.,.62,y),.62));
    float s=max(dot(v,normalize(dir)),0.); c+=sun*(pow(s,900.)*3.+pow(s,14.)*.16)*(1.-night*.7);
    if(night>.02){ vec3 g=floor(v*190.); float r=h(g); vec3 f=fract(v*190.)-.5; float st=step(.9935,r)*smoothstep(.34,.0,length(f)); c+=vec3(.9,.95,1.)*st*night*smoothstep(.03,.25,v.y)*(.5+r*.8);
-     float band=smoothstep(.34,0.,abs(dot(v,normalize(vec3(.5,.35,.78)))))*night; c+=vec3(.05,.06,.1)*band*(.55+.5*h(floor(v*46.))); }
+     float band=smoothstep(.34,0.,abs(dot(v,normalize(vec3(.5,.35,.78)))))*night; c+=vec3(.05,.06,.1)*band*smoothstep(.2,.95,vn(v*5.)*.5+vn(v*13.)*.3+vn(v*31.)*.2)*1.5; }
    gl_FragColor=vec4(c,1.); }` });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 20), skyMat); sky.renderOrder = -10; scene.add(sky);
 const envMat = skyMat.clone(); envMat.uniforms = skyMat.uniforms; envMat.fragmentShader = skyMat.fragmentShader.replace('gl_FragColor=vec4(c,1.);', 'gl_FragColor=vec4(mix(c,vec3(dot(c,vec3(.3,.59,.11))),.72),1.);');
