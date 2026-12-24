@@ -4,7 +4,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   const src = fs.readFileSync(path.join(__dirname, '../gsx-steel-deck-build.html'), 'utf8'), hook = 'window.deckAPI = {'; if (src.split(hook).length !== 2) throw Error('hook');
   const page0 = src.replace(hook, () => fs.readFileSync(path.join(__dirname, 'overlay.js'), 'utf8') + hook).replace('</head>', () => '<style>header,#panel,#bar{visibility:hidden}#panel{width:0!important;padding:0!important;overflow:hidden!important}#bar{left:0!important;height:112px;padding:0!important;overflow:hidden}.tag{font-size:17px!important;line-height:1.3!important}</style></head>');
   const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), pg = await (await br.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 })).newPage();
-  pg.on('pageerror', e => console.log('ERR', e.message)); await pg.addInitScript(() => { window.__hold = true; });
+  pg.on('pageerror', e => { console.log('ERR', e.message); process.exit(1); }); await pg.addInitScript(() => { window.__hold = true; });
   await pg.route('http://vid.local/', r => r.fulfill({ body: page0, contentType: 'text/html' }));
   await pg.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', r => r.fulfill({ path: path.join(three, r.request().url().split('three@0.170.0/')[1]), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }));
   await pg.goto('http://vid.local/'); await pg.waitForSelector('body.ready', { timeout: 90000, state: 'attached' }); await pg.waitForTimeout(1200); const info = await pg.evaluate(() => VID.init()); console.log(JSON.stringify(info));
