@@ -1,0 +1,180 @@
+#p-jade .y-line{position:relative;display:block;width:100%;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#p-jade .y-line:active{cursor:grabbing}
+#p-jade .y-s{display:block;width:100%;height:2px;overflow:visible;pointer-events:none}
+#p-jade .y-p{fill:none;stroke:currentColor;stroke-width:clamp(3px,.28vw,6px);stroke-linejoin:round}
+#p-jade .y-big{display:block;padding:0 var(--x) clamp(7px,.75vw,16px)}
+#p-jade .y-big .fit.cash{margin-bottom:0}
+#p-jade .y-big .fw{overflow:visible}
+#p-jade .y-big i{display:inline-block;font-style:normal;transform-origin:50% 100%}
+#p-jade .y-open{display:grid;grid-template-columns:58fr 42fr;grid-template-rows:auto 1fr;min-height:min(calc(100svh - var(--h)),50.5vw)}
+#p-jade .y-open .ttl{padding:clamp(28px,2.9vw,68px) 0 0 var(--x);box-sizing:content-box}
+#p-jade .y-open .ph{grid-column:2;grid-row:1/3}
+#p-jade .y-open .ph>img{position:absolute;inset:0;object-position:50% 40%}
+#p-jade .y-me{align-self:end;padding:clamp(20px,2vw,50px) var(--gut) clamp(44px,4.2vw,104px) var(--x)}
+#p-jade .y-say{font-size:clamp(27px,4.7vw,112px);line-height:1.06;letter-spacing:-.024em;text-wrap:balance}
+#p-jade .y-say span{display:block}
+#p-jade .y-me .lead{margin-top:clamp(20px,2.2vw,52px);max-width:25em}
+#p-jade .y-three{padding:clamp(36px,3.4vw,84px) 0 clamp(36px,3.2vw,80px)}
+#p-jade .y-co{position:relative;display:grid;grid-template-columns:54fr 46fr;align-items:end}
+#p-jade .y-co+.y-co{margin-top:clamp(34px,3.2vw,80px)}
+#p-jade .y-co .y-line{grid-area:1/1/2/3}
+#p-jade .y-co .y-big{width:54%;padding-right:0}
+#p-jade .y-cap{grid-area:1/2;position:relative;align-self:end;padding:0 var(--x) clamp(16px,1.5vw,36px) var(--gut);pointer-events:none}
+#p-jade .y-q{padding:0 var(--x) .34em;font-size:var(--s2);line-height:1.08;letter-spacing:-.024em;text-wrap:balance;max-width:24em}
+#p-jade .y-cap .t,#p-jade .y-cap span+span{text-wrap:balance}
+#p-jade .y-cap .t{margin-top:clamp(5px,.5vw,12px);line-height:1.36;font-size:clamp(20px,1.6vw,34px)}
+#p-jade .y-th{display:grid;grid-template-columns:54fr 46fr;align-items:end;padding:clamp(32px,2.6vw,66px) 0 clamp(36px,3.2vw,80px)}
+#p-jade .y-tn{padding-left:var(--x)}
+#p-jade .y-pre{padding-bottom:clamp(12px,1.3vw,32px);font-size:var(--s3);line-height:1.12;letter-spacing:-.014em}
+#p-jade .y-n1{white-space:nowrap}
+#p-jade .y-n1 .fw{overflow:visible}
+#p-jade .y-tx{padding:0 var(--x) 0 var(--gut);font-size:var(--s3);line-height:1.12;letter-spacing:-.014em;text-wrap:balance}
+#p-jade .y-tally{position:relative;grid-column:1/3;margin:clamp(34px,5vw,122px) var(--x) 0;cursor:ew-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#p-jade .y-mk{position:relative;aspect-ratio:398/80}
+#p-jade .y-mk svg{width:100%;height:100%;overflow:visible}
+#p-jade .y-mk svg path{fill:none;stroke:var(--lit);stroke-width:.8;stroke-linecap:round}
+#p-jade .y-mk .t1{display:none}
+#p-jade .y-mk canvas{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px)}
+#p-jade .live .y-mk svg{display:none}
+#p-jade .y-rail{--r:clamp(28px,2.5vw,60px);position:relative;height:max(44px,var(--r));margin-top:clamp(6px,.9vw,22px)}
+#p-jade .y-rail i{position:absolute;left:0;right:0;top:50%;height:clamp(2px,.16vw,4px);transform:translateY(-50%);background:linear-gradient(var(--lit),var(--lit)) 0/var(--c,100%) 100% no-repeat rgb(143 180 230/.28)}
+#p-jade .y-rail b{position:absolute;right:0;top:50%;width:var(--r);height:var(--r);margin-top:calc(var(--r)/-2);border:clamp(4px,.36vw,9px) solid #fff;border-radius:50%;background:var(--steel)}
+#p-jade .y-tally.on .y-rail b,#p-jade .y-tally:focus-visible .y-rail b{background:#fff}@media (hover:hover){#p-jade .y-tally:hover .y-rail b{background:#fff}}
+#p-jade .y-pod{--pw:clamp(112px,12vw,290px);display:block;overflow:hidden;padding:clamp(30px,2.8vw,70px) 0 clamp(34px,3.3vw,82px) calc(var(--x) + var(--pw));transition:background .16s}
+@media (hover:hover){#p-jade .y-pod:hover{background:var(--mid)}}
+#p-jade .y-str{position:relative;display:block;margin:clamp(24px,2.4vw,58px) 0 clamp(20px,2vw,48px)}
+#p-jade .y-play{position:absolute;right:100%;top:50%;width:var(--pw);max-width:none;transform:translateY(-50%);overflow:visible}
+#p-jade .y-play circle{fill:none;stroke:#fff;stroke-width:12;transition:fill .12s}
+#p-jade .y-play path{fill:#fff;transition:fill .12s}
+#p-jade .y-pod:active .y-play circle,#p-jade .y-pod:focus-visible .y-play circle{fill:#fff}@media (hover:hover){#p-jade .y-pod:hover .y-play circle{fill:#fff}}
+#p-jade .y-pod:active .y-play path,#p-jade .y-pod:focus-visible .y-play path{fill:var(--blue)}@media (hover:hover){#p-jade .y-pod:hover .y-play path{fill:var(--blue)}}
+#p-jade .y-pod .y-line{cursor:pointer}
+#p-jade .y-pt{display:block;padding:0 var(--x) 0 var(--gut)}
+#p-jade .y-pod .y-s{width:calc(100% + 8px);max-width:none;margin-left:-4px}
+#p-jade .y-pod .lead{display:block;padding-left:var(--gut);line-height:1.1}
+#p-jade .y-up{position:relative;overflow:hidden;height:33.2vw}
+#p-jade .y-up .y-line{position:absolute;left:0}
+#p-jade .y-slope{bottom:5.6vw;height:25vw;pointer-events:none}
+#p-jade .y-slope>*{pointer-events:auto}
+#p-jade .y-slope .y-s{position:absolute;left:0;bottom:0}
+#p-jade .y-slope .y-s:not(.live){transform:skewY(-14.036deg);transform-origin:0 0}
+#p-jade .y-slope .y-p{stroke-width:clamp(4px,.4vw,8px)}
+#p-jade .y-slope .y-big{position:absolute;left:var(--x);bottom:0;padding:0 0 .7vw}
+#p-jade .y-n{display:block;font-size:21.4vw;line-height:.74;letter-spacing:-.034em;white-space:nowrap;text-box:trim-both cap alphabetic}
+#p-jade .y-n:not(.live){transform:translateY(-1.25vw) skewY(-14.036deg);transform-origin:0 100%}
+#p-jade .y-flat{bottom:5.6vw}
+#p-jade .y-gro,#p-jade .y-tag{left:calc(54% + var(--gut));width:calc(46% - var(--gut) - var(--x))}
+#p-jade .y-tag{position:absolute;top:clamp(10px,1vw,24px);font-size:min(var(--s3),2.8vw);line-height:1.12;letter-spacing:-.014em}
+#p-jade .y-gro{position:absolute;bottom:calc(5.6vw + 1.7vw);font-size:min(var(--s3),2.8vw);line-height:1.12;letter-spacing:-.014em;text-wrap:balance}
+#p-jade .y-first{display:grid;grid-template-columns:54fr 46fr;overflow:hidden}
+#p-jade .y-first h2{align-self:center;padding-left:var(--x);max-width:14em}
+#p-jade .y-frame{width:auto;height:clamp(170px,18vw,460px);margin:clamp(24px,2.2vw,56px) 0 clamp(24px,2.2vw,56px) var(--gut);overflow:visible}
+#p-jade .y-frame path{stroke:var(--navy);stroke-width:.45;stroke-linejoin:round}
+#p-jade .y-frame .a1{fill:#fff}
+#p-jade .y-frame .a3{fill:var(--off)}
+#p-jade .y-frame .a2{fill:var(--silver)}
+#p-jade .y-frame .b1{fill:var(--lit)}
+#p-jade .y-frame .b2,#p-jade .y-frame .b3{fill:var(--blue)}
+#p-jade .y-frame .g1{fill:var(--silver);stroke:none}
+#p-jade .y-frame .g2{fill:var(--steel);stroke:none}
+#p-jade .y-frame .g3{fill:var(--navy);stroke:none}
+#p-jade .y-frame .f1{fill:#fff}
+#p-jade .y-frame .f3{fill:var(--silver)}
+#p-jade .y-prop .ph{height:min(46vw,80svh)}
+#p-jade .y-prop .y-co{padding:clamp(50px,4vw,96px) 0 clamp(38px,3.2vw,80px)}
+#p-jade .y-prop .y-cap{max-width:none}
+#p-jade .y-cap span{display:block}
+#p-jade .y-cap span:first-child{font-size:var(--s3);line-height:1.12;letter-spacing:-.014em}
+#p-jade .y-cap span+span{margin-top:clamp(5px,.5vw,12px);line-height:1.36;font-size:clamp(20px,1.6vw,34px)}
+#p-jade .y-hum{padding:clamp(38px,3.2vw,80px) 0 clamp(38px,3.4vw,84px);overflow:hidden}
+#p-jade .y-hum h2{display:block}
+#p-jade .y-one{display:none}
+#p-jade .y-reel{position:absolute;right:clamp(8px,1.6vw,40px);top:calc(100% - 3px);width:clamp(96px,12vw,300px);height:auto;transform-origin:0 5%;overflow:visible;pointer-events:none}
+#p-jade .y-reel .k{fill:#fff}
+#p-jade .y-reel .g{stroke:var(--navy);stroke-width:3;fill:none}
+#p-jade .y-reel .o{fill:none;stroke:var(--blue);stroke-width:7}
+#p-jade .y-reel .c{stroke:var(--navy);stroke-width:9;stroke-linecap:round}
+#p-jade .y-reel .w{fill:var(--navy)}
+#p-jade .y-reel .cr{transform-origin:124px 61px}
+#p-jade .y-hum .lead{padding:0 var(--x);margin-top:clamp(26px,2.6vw,66px);max-width:34em}
+#p-jade .y-hum .btn{margin:clamp(20px,2vw,50px) var(--x) 0;min-height:clamp(64px,5vw,120px);padding:8px 2em;font-size:clamp(22px,1.7vw,40px)}
+@media (max-width:900px){#p-jade .y-one{display:block}
+#p-jade .y-slack{margin-top:22px}
+}
+@media (max-width:900px) and (orientation:portrait),(max-width:600px){#p-jade .y-open{display:block;min-height:0}
+#p-jade .y-open .ttl{padding:20px var(--x) 20px}
+#p-jade .y-open .ph{height:61vw}
+#p-jade .y-open .ph>img{object-position:50% 6%}
+#p-jade .y-me{padding:18px var(--x) 26px}
+#p-jade .y-say{font-size:min(7.9vw,64px);line-height:1.1}
+#p-jade .y-say span{display:inline}
+#p-jade .y-me .lead{margin-top:12px}
+#p-jade .y-three{padding:32px 0 28px}
+#p-jade .y-co{display:block}
+#p-jade .y-co+.y-co{margin-top:clamp(46px,8vw,72px)}
+#p-jade .y-q{font-size:clamp(28px,5.2vw,44px);line-height:1.14}
+#p-jade .y-co .y-big{width:auto;padding-right:var(--x)}
+#p-jade .y-cap{padding:max(13px,2.5vw) var(--x) 0}
+#p-jade .y-cap h3{font-size:min(6.15vw,44px);line-height:1.16}
+#p-jade .y-th{display:block;padding:26px var(--x) 30px}
+#p-jade .y-tn{padding:0}
+#p-jade .y-pre{font-size:min(6.15vw,44px);padding-bottom:13px}
+#p-jade .y-tx{padding:0;margin-top:min(7.2vw,60px);font-size:min(6.15vw,44px);line-height:1.18;text-wrap:pretty}
+#p-jade .y-tally{margin:22px 0 0}
+#p-jade .y-th{padding-bottom:18px}
+#p-jade .y-pod{--pw:min(27vw,150px);padding:24px 0 30px calc(var(--x) + var(--pw))}
+#p-jade .y-pt{font-size:min(6.4vw,56px);line-height:1.08;padding:0 0 0 16px}
+#p-jade .y-str{margin:20px 0 15px}
+#p-jade .y-pod .lead{padding-left:16px}
+#p-jade .y-up{height:auto;padding:22px 0 20px}
+#p-jade .y-up .y-line{position:relative}
+#p-jade .y-slope{bottom:auto;height:25vw;margin-top:25vw}
+#p-jade .y-slope .y-big{padding-bottom:7px}
+#p-jade .y-n{font-size:43vw}
+#p-jade .y-flat{bottom:auto}
+#p-jade .y-tag{position:static;display:block;width:auto;padding:12px var(--x) 0;font-size:min(5.9vw,44px)}
+#p-jade .y-gro{position:static;width:auto;padding:0 20vw 9px var(--x);font-size:min(5.9vw,44px);line-height:1.14}
+#p-jade .y-first{grid-template-columns:44fr 56fr}
+#p-jade .y-first h2{align-self:start;padding:22px 0 24px var(--x);font-size:clamp(19px,5.35vw,40px)}
+#p-jade .y-frame{width:auto;height:auto;align-self:center;margin:24px var(--x) 24px 10px}
+#p-jade .y-prop .ph{height:52vw}
+#p-jade .y-prop .y-co{padding:clamp(24px,5vw,44px) 0 26px}
+#p-jade .y-prop .y-cap{padding-top:12px}
+#p-jade .y-prop .y-cap span{display:inline;font-size:inherit;line-height:inherit;letter-spacing:inherit}
+#p-jade .y-hum{padding:30px 0 30px}
+#p-jade .y-hum .lead{margin-top:18px;max-width:none}
+#p-jade .y-hum .lead::before{content:"";float:right;width:calc(max(96px,13vw) - 4px);height:max(52px,8vw)}
+#p-jade .y-reel{width:max(96px,13vw)}
+#p-jade .y-hum .btn{display:flex;margin:22px var(--x) 0}
+}
+@media (max-width:600px){#p-jade .y-pod .lead{font-size:min(5.85vw,28px)}
+}
+@media (max-width:560px){#p-jade .y-mk{aspect-ratio:198/124}
+#p-jade .y-mk .t1{display:block}
+#p-jade .y-mk .t2{display:none}
+}
+@media (min-width:601px) and (max-width:900px){#p-jade .lead,#p-jade .y-cap .t{font-size:28px}
+}
+@media (max-height:500px) and (orientation:landscape){#p-jade .y-open{grid-template-columns:1fr 1fr;min-height:calc(100svh - var(--h))}
+#p-jade .y-open .ttl{font-size:40px;padding:22px 0 0 var(--x)}
+#p-jade .y-open .ph>img{object-position:50% 30%}
+#p-jade .y-me{padding:14px 20px 20px var(--x)}
+#p-jade .y-say{font-size:31px;line-height:1.08}
+#p-jade .y-me .lead{font-size:20px;margin-top:10px;line-height:1.3}
+#p-jade .y-cap h3,#p-jade .y-cap span:first-child,#p-jade .y-pre,#p-jade .y-tx,#p-jade .y-first h2{font-size:24px}
+#p-jade .y-gro,#p-jade .y-tag{font-size:min(24px,2.8vw)}
+#p-jade .y-hum .lead{max-width:none;padding-right:calc(var(--x) + 100px)}
+#p-jade .y-cap .t,#p-jade .y-cap span+span{font-size:18px;line-height:1.32}
+#p-jade .y-q{font-size:28px}
+#p-jade .y-me .lead,#p-jade .y-hum .lead,#p-jade .y-pod .lead{font-size:20px}
+#p-jade .y-cap{padding-bottom:12px}
+#p-jade .y-co+.y-co{margin-top:24px}
+#p-jade .y-pt{font-size:33px}
+#p-jade .y-prop .ph{height:84svh}
+#p-jade .y-prop .ph>img{object-position:50% 12%!important}
+}
+@media (max-height:500px) and (max-width:760px) and (orientation:landscape){#p-jade .y-open .ttl{font-size:36px;padding-top:16px}
+#p-jade .y-me{padding:10px 14px 14px var(--x)}
+#p-jade .y-say{font-size:26px}
+#p-jade .y-me .lead{font-size:18px;margin-top:8px}
+}
