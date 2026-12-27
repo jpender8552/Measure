@@ -65,22 +65,24 @@ main{overflow-x:clip}
 .best dt{font-size:clamp(96px,31vw,150px);line-height:.98;letter-spacing:-.05em;margin:20px 0 0 -.05em}
 .best dd b{display:block;font-size:30px;font-weight:400;line-height:1.2;letter-spacing:-.015em;color:var(--ink);margin-top:20px}
 .best dd{color:var(--soft);text-wrap:balance}
-.deck{--cam:100vw;--camh:min(82vw,49vh);--camh:min(82vw,49svh);margin-top:var(--air);position:relative;scroll-margin-top:calc(var(--top) + 18px)}
+.deck{--r:1.2195;--m:70%;--cam:100vw;--camh:min(100vw/var(--r),49vh);--camh:min(100vw/var(--r),49svh);margin-top:var(--air);position:relative;scroll-margin-top:calc(var(--top) + 18px)}
 .deck .lead{margin-bottom:-18px}
 .stage{position:sticky;top:0;z-index:3;height:calc(var(--top) + var(--camh)*.95);margin-bottom:-6px;pointer-events:none;background:linear-gradient(to bottom,rgba(12,18,32,0) 0,rgba(12,18,32,0) calc(var(--top) - 30px),var(--bg) calc(var(--top) + 10px),var(--bg) calc(100% - 28px),rgba(12,18,32,.9) calc(100% - 22px),rgba(12,18,32,.62) calc(100% - 15px),rgba(12,18,32,.28) calc(100% - 7px),rgba(12,18,32,0) 100%)}
-.cam{position:absolute;left:calc((100vw - var(--camh)*1.2195)/2);top:var(--top);width:calc(var(--camh)*1.2195);height:var(--camh);container-type:size;--z:1;--zx:0;--zy:0}
+.cam{position:absolute;left:calc((100vw - var(--camh)*var(--r))/2);top:var(--top);width:calc(var(--camh)*var(--r));height:var(--camh);container-type:size;--z:1;--zx:0;--zy:0}
 .cam::after{content:"";position:absolute;inset:-1px;opacity:var(--u,0);background:linear-gradient(to top,var(--bg) 0,rgba(12,18,32,.6) 7%,transparent 16%);pointer-events:none}
-.cam canvas{width:100%;height:100%;opacity:0;transition:opacity .5s;-webkit-mask-image:linear-gradient(to bottom,#000 70%,rgba(0,0,0,.74) 76%,rgba(0,0,0,.28) 82%,transparent 88%);mask-image:linear-gradient(to bottom,#000 70%,rgba(0,0,0,.74) 76%,rgba(0,0,0,.28) 82%,transparent 88%)}.cam.on canvas{opacity:1}
+.cam canvas{width:100%;height:100%;opacity:0;transition:opacity .5s;-webkit-mask-image:linear-gradient(to bottom,#000 var(--m),rgba(0,0,0,.74) calc(var(--m) + (100% - var(--m))*.2),rgba(0,0,0,.28) calc(var(--m) + (100% - var(--m))*.4),transparent calc(var(--m) + (100% - var(--m))*.6));mask-image:linear-gradient(to bottom,#000 var(--m),rgba(0,0,0,.74) calc(var(--m) + (100% - var(--m))*.2),rgba(0,0,0,.28) calc(var(--m) + (100% - var(--m))*.4),transparent calc(var(--m) + (100% - var(--m))*.6))}.cam.on canvas{opacity:1}
 .stage{overflow-x:clip}
-.tag{position:absolute;left:calc((var(--a)*var(--z) - var(--zx))*1cqw);top:calc((var(--b)*var(--z) - var(--zy))*1cqh);width:0;height:0;opacity:0;transition:opacity .35s;font-size:16px;line-height:20px;white-space:nowrap;color:var(--ink)}
+.deck[data-rim] .cam::after{opacity:1;bottom:15%;background:linear-gradient(to right,var(--bg) 0,transparent var(--rim),transparent calc(100% - var(--rim)),var(--bg) 100%),linear-gradient(to bottom,var(--bg) 0,transparent var(--rim))}
+@media (min-width:761px) and (min-aspect-ratio:4/5){.deck[data-rim] .cam::after{bottom:-1px;background:linear-gradient(to right,var(--bg) 0,transparent var(--rim),transparent calc(100% - var(--rim)),var(--bg) 100%),linear-gradient(to bottom,var(--bg) 0,transparent var(--rim),transparent calc(100% - var(--rim)*2),var(--bg) 100%)}}
+.tag{position:absolute;left:calc((var(--a)*var(--z) - var(--zx))*1cqw);top:calc((var(--b)*var(--zh,1) - var(--zy))*1cqh);width:0;height:0;opacity:0;transition:opacity .35s;font-size:16px;line-height:20px;white-space:nowrap;color:var(--ink)}
 .tag.on{opacity:1}
 .tag::before{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border:1.5px solid var(--lit);border-radius:50%;background:var(--bg)}
 .tag i{position:absolute;background:var(--lit)}.tag b{position:absolute;font-weight:400}.tag s{text-decoration:none;color:var(--soft);margin-left:.45em}
-.tag.v i{left:-.5px;bottom:5px;width:1px;height:calc(var(--n)*1cqh - 5px)}.tag.v b{left:-5px;bottom:calc(var(--n)*1cqh + 5px)}
-.tag.vr i{left:-.5px;bottom:5px;width:1px;height:calc(var(--n)*1cqh - 5px)}.tag.vr b{right:-5px;bottom:calc(var(--n)*1cqh + 5px)}
-.tag.h i{right:5px;top:-.5px;height:1px;width:calc(var(--n)*1cqw - 5px)}.tag.h b{right:calc(var(--n)*1cqw + 7px);top:-10px}
+.tag.v i{left:-.5px;bottom:5px;width:1px;height:calc(var(--n)*var(--ch,1)*1cqh - 5px)}.tag.v b{left:-5px;bottom:calc(var(--n)*var(--ch,1)*1cqh + 5px)}
+.tag.vr i{left:-.5px;bottom:5px;width:1px;height:calc(var(--n)*var(--ch,1)*1cqh - 5px)}.tag.vr b{right:-5px;bottom:calc(var(--n)*var(--ch,1)*1cqh + 5px)}
+.tag.h i{right:5px;top:-.5px;height:1px;width:calc(var(--n)*var(--cw,1)*1cqw - 5px)}.tag.h b{right:calc(var(--n)*var(--cw,1)*1cqw + 7px);top:-10px}
 .s2 s{display:block;margin:0!important}
-.tag.r i{left:5px;top:-.5px;height:1px;width:calc(var(--n)*1cqw - 5px)}.tag.r b{left:calc(var(--n)*1cqw + 7px);top:-10px}
+.tag.r i{left:5px;top:-.5px;height:1px;width:calc(var(--n)*var(--cw,1)*1cqw - 5px)}.tag.r b{left:calc(var(--n)*var(--cw,1)*1cqw + 7px);top:-10px}
 .steps{position:relative;z-index:1;padding:0 var(--x)}
 .st{padding-bottom:88px}
 .st h3{font-size:31px;line-height:1.1;letter-spacing:-.016em}
@@ -152,7 +154,7 @@ html:not([data-page=home]) .bk{display:inline-flex}
   .who .rows>*{display:flex;align-items:baseline;justify-content:space-between;gap:40px;padding:.95em 0 .9em}
   .who .rows h3{font-size:clamp(24px,2.35vw,46px)}.who .rows h3+p{margin:0;white-space:nowrap}.who .rows .q h3+p{margin-top:.4em;white-space:normal;max-width:none}.who .rows .q>p{margin:0;white-space:nowrap}
   .who .w>p{margin-top:18px;max-width:42em}.who .w>.say{margin-top:34px;max-width:none;font-size:clamp(24px,2.35vw,46px)}
-  .deck{--cam:min(61vw,(100vh - 96px)*1.2195);--camh:calc(var(--cam)*.82);margin-top:40px}
+  .deck{--cam:min(61vw,(100vh - 96px)*var(--r));--camh:calc(var(--cam)/var(--r));margin-top:40px}
   .deck .lead{position:absolute;left:0;top:7vh;width:41%;z-index:4;margin:0;padding-right:0}.deck .lead p{margin-top:18px}
   .stage{height:100vh;height:100svh;background:none;margin:0}
   .cam canvas{-webkit-mask-image:none;mask-image:none}
@@ -491,5 +493,5 @@ html[data-page=fun] .top.over::after{animation:none;opacity:1}
   .jobs .whole{width:100%}
   .cabo .w{bottom:auto;top:50%;transform:translateY(-50%)}
 }
-@media (max-height:500px) and (orientation:landscape){#start h1{font-size:min(7vw,15vh)}.open .w{padding-top:70px}}
+@media (max-height:500px) and (orientation:landscape){#start h1{font-size:min(7vw,15vh)}.ring{display:none}.open .w{padding-top:70px}}
 @media (min-width:761px) and (max-height:500px) and (min-aspect-ratio:4/5){.steps{padding-top:100vh;padding-top:100svh}}
