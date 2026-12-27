@@ -4,6 +4,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "keep_vars": true,
-  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  "observability": { "enabled": true },
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/films/*"] },
   "send_email": [{ "name": "EMAIL" }]
 }

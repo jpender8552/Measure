@@ -16,7 +16,7 @@ async function contact(req, env, url) {
   const a = {}; for (const k in MOST) a[k] = (k === 'want' ? text : line)(d[k], MOST[k]);
   if (!a.name || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(a.email)) return say(400, { ok: false, need: a.name ? 'email' : 'name' });
   // nothing is ever thrown away: what looks like a robot arrives too, with a word in front of the subject
-  const robot = line(d.website, 200) || !(Number(d.t) >= 3) ? 'Maybe spam: ' : '';
+  const robot = line(d.leave_empty, 200) || !(Number(d.t) >= 3) ? 'Maybe spam: ' : '';
   const rows = [['Name', a.name], ['Company', a.company], ['Who', a.who], ['Yearly sales', a.sales], ['Email', a.email], ['Phone', a.phone]].filter(r => r[1]);
   const mail = {
     to: env.TO,
@@ -26,12 +26,30 @@ async function contact(req, env, url) {
     text: rows.map(r => r[0] + ': ' + r[1]).join('\n') + (a.want ? '\n\n' + a.want : '') + '\n\nAnswer this email and it goes straight to ' + a.name + '.',
   };
   try { await env.EMAIL.send(mail); return say(200, { ok: true }); }
-  catch (e) { console.error('the form could not send:', e && (e.code || ''), e && e.message); return say(502, { ok: false }); }
+  catch (e) {
+    console.error('form, first try:', e && (e.code || ''), e && e.message);
+    // once more without the reply address, which is in the text anyway; if that fails too, the entry stays in the Worker's log
+    try { const { replyTo, ...plain } = mail; await env.EMAIL.send(plain); return say(200, { ok: true }); }
+    catch (e2) { console.error('ENTRY NOT SENT:', e2 && (e2.code || ''), e2 && e2.message, '\n' + mail.text); return say(502, { ok: false }); }
+  }
+}
+
+// Safari on iPhone and iPad only plays a film when the server answers for a part of the file (206)
+async function film(req, env) {
+  const r = await env.ASSETS.fetch(req), h = new Headers(r.headers); h.set('accept-ranges', 'bytes');
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
+  if (req.method !== 'GET' || r.status !== 200 || !m || (!m[1] && !m[2])) return new Response(r.body, { status: r.status, headers: h });
+  const b = await r.arrayBuffer(), n = b.byteLength, s = m[1] ? +m[1] : Math.max(0, n - m[2]), e = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1;
+  h.delete('content-length');
+  if (s > e) { h.set('content-range', 'bytes */' + n); return new Response(null, { status: 416, headers: h }); }
+  h.set('content-range', 'bytes ' + s + '-' + e + '/' + n);
+  return new Response(new Uint8Array(b, s, e - s + 1), { status: 206, headers: h });
 }
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    return url.pathname.replace(/\/$/, '') === '/api/contact' ? contact(req, env, url) : env.ASSETS.fetch(req);
+    if (url.pathname.replace(/\/$/, '') === '/api/contact') return contact(req, env, url);
+    return url.pathname.startsWith('/films/') ? film(req, env) : env.ASSETS.fetch(req);
   },
 };
