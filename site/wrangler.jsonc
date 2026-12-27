@@ -1,0 +1,9 @@
+{
+  // penderconsultinggroup.com on Cloudflare: the folder public/ is the website, worker.js answers the form
+  "name": "penderconsultinggroup",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true,
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  "send_email": [{ "name": "EMAIL" }]
+}

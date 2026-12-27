@@ -1,0 +1,10 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+/img/*
+  Cache-Control: public, max-age=604800
+/films/*
+  Cache-Control: public, max-age=604800
+/seq/*
+  Cache-Control: public, max-age=604800
