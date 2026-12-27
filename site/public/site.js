@@ -69,7 +69,7 @@ R.classList.add('js');show();
  function begin(){if(begun)return;begun=true;var sd=navigator.connection&&navigator.connection.saveData,q=[],s={};[8,4,2,1].forEach(function(k){for(var i=0;i<have.length;i+=k)if(!s[i]){s[i]=1;q.push(have[i])}});if(sd)q=q.slice(0,Math.ceil(q.length/2));
   var busy=0;(function pump(){while(busy<6&&q.length)(function(i){busy++;var g=new Image();g.decoding='async';g.onload=function(){var ok=function(){im[i]=g;busy--;last='';kick();pump()};g.decode?g.decode().then(ok,ok):ok()};g.onerror=function(){busy--;pump()};g.src='seq/'+set+'-'+('0'+i).slice(-2)+'.webp'})(q.shift())})()}
  function goal(){var L=H*(small?.97:.6),n=S.length,r=S.map(function(s){return s.getBoundingClientRect().top});if(r[0]>=L)return 0;
-  for(var i=n-1;i>=0;i--)if(r[i]<L){var a=+S[i].dataset.a,b=+S[i].dataset.b;if(calm)return Math.floor(b);var d=i<n-1?r[i+1]-r[i]:(S[i].offsetHeight+L-(small?stage.offsetHeight:H))*(small?.68:.58),p=(L-r[i])/d;return a+(b-a)*Math.min(1,p)}return 0}
+  for(var i=n-1;i>=0;i--)if(r[i]<L){var a=+S[i].dataset.a,b=+S[i].dataset.b;if(calm)return Math.floor(b);var d=i<n-1?r[i+1]-r[i]:H*(small?.36:.22),p=(L-r[i])/d;return a+(b-a)*Math.min(1,p)}return 0}
  function got(i,d){for(;i>=0&&i<N;i+=d)if(im[i])return i;return-1}
  function view(z){var u=Z>1?(1-1/z)/(1-1/Z):0;return [C[0]+C[2]*ZX*u,C[1]+C[3]*ZY*u,C[2]/z,C[3]/z,u]}
  function blit(g,v){var w=g.naturalWidth,h=g.naturalHeight;cx.drawImage(g,v[0]*w,v[1]*h,v[2]*w,v[3]*h,0,0,cv.width,cv.height)}

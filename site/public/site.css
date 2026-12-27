@@ -288,8 +288,8 @@ html:not([data-page=home]) .bk{display:inline-flex}
 .us path{vector-effect:non-scaling-stroke;fill:none;stroke-linejoin:round}
 .us .ld{stroke:rgba(243,245,249,.62);stroke-width:1.1;fill:rgba(143,180,230,.05)}.us .st{stroke:rgba(243,245,249,.17);stroke-width:.8}
 .us .dt{stroke:#fff;stroke-width:7px;stroke-linecap:round}
-.map.wait .dt{opacity:0}.map.run .dt{animation:lit .5s calc(var(--i)*30ms) var(--ease) both}
-@keyframes lit{from{opacity:0;stroke-width:22px;stroke:var(--lit)}to{opacity:1;stroke-width:7px}}
+.map.wait .dt{opacity:.5}.map.run .dt{animation:lit .5s calc(var(--i)*30ms) var(--ease) both}
+@keyframes lit{from{opacity:.5;stroke-width:22px;stroke:var(--lit)}to{opacity:1;stroke-width:7px}}
 .cred{padding:0 var(--x);margin-top:14px;font-size:16px;color:var(--soft)}
 .reel{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 var(--x);margin-top:22px}
 .reel button{position:relative;display:block;overflow:hidden;background:#0F1A2E}
@@ -306,7 +306,7 @@ html:not([data-page=home]) .bk{display:inline-flex}
   .sea .trio{grid-template-columns:repeat(3,1fr);gap:clamp(20px,2.4vw,60px);margin:0;padding:0 var(--x)}
   .map{position:relative;margin-top:clamp(60px,9vh,120px)}.us{width:100vw;margin:0}.us .dt{stroke-width:clamp(7px,.62vw,15px)}
   .map h2{position:absolute;z-index:1;left:0;bottom:2.6vw;display:block}.map h2 b{display:block;font-size:19vw}.map h2 span{display:block;max-width:none;font-size:clamp(24px,2.5vw,48px);margin-top:1.6vw}
-  @keyframes lit{from{opacity:0;stroke-width:44px;stroke:var(--lit)}to{opacity:1;stroke-width:clamp(7px,.62vw,15px)}}
+  @keyframes lit{from{opacity:.5;stroke-width:44px;stroke:var(--lit)}to{opacity:1;stroke-width:clamp(7px,.62vw,15px)}}
   .films .w{display:flex;align-items:baseline;gap:3vw}.films .w p{margin:0}
   .reel{grid-template-columns:repeat(4,1fr);gap:clamp(16px,1.8vw,44px);margin-top:36px}.reel svg{width:clamp(48px,4.4vw,88px);height:auto;aspect-ratio:1;right:14px;bottom:14px}.reel button:nth-child(n+3) svg{top:14px}
 }
@@ -495,3 +495,5 @@ html[data-page=fun] .top.over::after{animation:none;opacity:1}
 }
 @media (max-height:500px) and (orientation:landscape){#start h1{font-size:min(7vw,15vh)}.ring{display:none}.open .w{padding-top:70px}}
 @media (min-width:761px) and (max-height:500px) and (min-aspect-ratio:4/5){.steps{padding-top:100vh;padding-top:100svh}}
+.nb{white-space:nowrap}
+@media (min-width:761px) and (min-aspect-ratio:4/5){.deck .st.last{padding-bottom:50vh;padding-bottom:50svh}}
